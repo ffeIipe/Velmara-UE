@@ -18,13 +18,6 @@
 	],
 	"Plugins": [
 		{
-			"Name": "ModelingToolsEditorMode",
-			"Enabled": true,
-			"TargetAllowList": [
-				"Editor"
-			]
-		},
-		{
 			"Name": "Fracture",
 			"Enabled": true,
 			"TargetAllowList": [
@@ -131,6 +124,14 @@
 		{
 			"Name": "StageZero",
 			"Enabled": true
+		},
+		{
+			"Name": "MovieRenderPipeline",
+			"Enabled": true
+		},
+		{
+			"Name": "SkeletalMeshModelingTools",
+			"Enabled": false
 		}
 	]
 }
