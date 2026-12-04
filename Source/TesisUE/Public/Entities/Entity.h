@@ -323,6 +323,7 @@ protected:
 
 	FTimerHandle DeathRagdollTimerHandle;
 
+	UFUNCTION(BlueprintCallable, Category = "Death|Ragdoll")
 	void StartDeathRagdoll();
 
 	UPROPERTY(EditDefaultsOnly, Category = "Death|Dissolve")
