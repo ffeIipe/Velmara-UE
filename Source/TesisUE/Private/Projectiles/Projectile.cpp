@@ -25,6 +25,9 @@ void AProjectile::BeginPlay()
 
 	bEnableDestroyOnCollision = true;
 
+	BoxCollider->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	ProjectileMesh->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+
 	SetLifeSpan(ProjectileLifetime);
 
 	BoxCollider->OnComponentBeginOverlap.AddDynamic(this, &AProjectile::OnBoxOverlap);

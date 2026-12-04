@@ -133,6 +133,9 @@ private:
 	TObjectPtr<UNiagaraComponent> ChargeComponent;
 
 	UPROPERTY()
+	TObjectPtr<UNiagaraComponent> TellComponent;
+
+	UPROPERTY()
 	TObjectPtr<UAudioComponent> ChargeAudio;
 
 	bool bOverrodeWantsToStrafe = false;

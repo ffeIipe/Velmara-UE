@@ -29,6 +29,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InteractionSystem/Interfaces/Interactable.h"
+#include "InteractionSystem/InteractionAimLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Player/CustomPlayerController.h"
 #include "SpectralMode/Interfaces/Spectral.h"
@@ -373,6 +374,10 @@ void UVelmaraWorldPromptsWidget::RefreshPromptTargets(APlayerController* PC)
 			continue;
 		}
 		if (Candidate->Implements<USpectral>() && (!SpectralObjects || !SpectralObjects->IsActorRevealed(Candidate)))
+		{
+			continue;
+		}
+		if (!UInteractionAimLibrary::IsActorAimed(Candidate, Pawn))
 		{
 			continue;
 		}

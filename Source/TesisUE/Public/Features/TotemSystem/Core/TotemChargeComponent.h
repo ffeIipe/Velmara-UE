@@ -8,6 +8,7 @@
 class AOrbBase;
 class UMaterialInterface;
 class UNiagaraSystem;
+class UVelmaraTotemChargeWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTotemEnemyAbsorbedSignature, AActor*, DeadEnemy);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnTotemChargeChangedSignature, int32, CurrentKills, int32, KillsToCharge);
@@ -110,7 +111,18 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Visuals")
 	FName ChargeMaterialParameter = FName("ChargePercent");
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Visuals", meta = (EditCondition = "bRequiresCharge"))
+	bool bShowChargeDiamonds = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Visuals", meta = (EditCondition = "bShowChargeDiamonds"))
+	float ChargeDiamondsHeightOffset = 60.f;
+
 private:
+	void CreateChargeDiamonds();
+
+	UPROPERTY(Transient)
+	TObjectPtr<UVelmaraTotemChargeWidget> ChargeWidget;
+
 	void SetCurrentKills(int32 NewKills);
 
 	void NotifyChargeChanged(bool bWasCharged);

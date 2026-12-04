@@ -11,6 +11,9 @@
 #include "Items/OrbBase.h"
 #include "Subsystems/OrbsPoolManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "Blueprint/UserWidget.h"
+#include "GameFramework/PlayerController.h"
+#include "UI/Widgets/HUD/VelmaraTotemChargeWidget.h"
 
 UTotemChargeComponent::UTotemChargeComponent()
 {
@@ -28,11 +31,41 @@ void UTotemChargeComponent::BeginPlay()
 		TotemSubsystem->RegisterTotem(this);
 	}
 
+	CreateChargeDiamonds();
+
 	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
 	{
 		RefreshPossessionTraceResponse();
 		RefreshChargeMaterials();
 	}));
+}
+
+void UTotemChargeComponent::CreateChargeDiamonds()
+{
+	AActor* Owner = GetOwner();
+	if (!bShowChargeDiamonds || !bRequiresCharge || !Owner || !Owner->GetRootComponent() || GetNetMode() == NM_DedicatedServer) return;
+
+	APlayerController* PlayerController = GetWorld()->GetFirstPlayerController();
+	if (!PlayerController) return;
+
+	ChargeWidget = CreateWidget<UVelmaraTotemChargeWidget>(PlayerController, UVelmaraTotemChargeWidget::StaticClass());
+	if (!ChargeWidget) return;
+
+	ChargeWidget->TakeWidget();
+	ChargeWidget->SetCharge(CurrentKills, KillsToCharge, false);
+
+	UWidgetComponent* WidgetComponent = NewObject<UWidgetComponent>(Owner, TEXT("TotemChargeDiamonds"));
+	WidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	WidgetComponent->SetDrawAtDesiredSize(true);
+	WidgetComponent->SetPivot(FVector2D(0.5f, 1.0f));
+	WidgetComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	WidgetComponent->SetupAttachment(Owner->GetRootComponent());
+	WidgetComponent->RegisterComponent();
+	WidgetComponent->SetWidget(ChargeWidget);
+
+	FVector Origin, Extent;
+	Owner->GetActorBounds(true, Origin, Extent);
+	WidgetComponent->SetWorldLocation(FVector(Origin.X, Origin.Y, Origin.Z + Extent.Z + ChargeDiamondsHeightOffset));
 }
 
 void UTotemChargeComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -152,6 +185,11 @@ void UTotemChargeComponent::NotifyChargeChanged(const bool bWasCharged)
 {
 	RefreshPossessionTraceResponse();
 	RefreshChargeMaterials();
+
+	if (ChargeWidget)
+	{
+		ChargeWidget->SetCharge(CurrentKills, KillsToCharge, true);
+	}
 
 	OnChargeChanged.Broadcast(CurrentKills, KillsToCharge);
 

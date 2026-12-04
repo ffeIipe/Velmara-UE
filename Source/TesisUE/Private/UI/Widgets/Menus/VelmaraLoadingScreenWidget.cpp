@@ -262,11 +262,14 @@ void UVelmaraLoadingScreenWidget::BuildLoadingTree()
 
 void UVelmaraLoadingScreenWidget::SelectRandomTip()
 {
-	if (!TipBodyText)
+	if (TipBodyText)
 	{
-		return;
+		TipBodyText->SetText(PickRandomTip());
 	}
+}
 
+FText UVelmaraLoadingScreenWidget::PickRandomTip()
+{
 	const TArray<FText> Tips = {
 		NSLOCTEXT("VelmaraUI", "LoadTip1", "La luz del sol debilita tu forma inmortal. Permanece bajo las sombras de las bóvedas durante el combate."),
 		NSLOCTEXT("VelmaraUI", "LoadTip2", "El Sentido Vampírico revela palancas, mecanismos ocultos y enemigos vulnerables a la posesión espectral."),
@@ -276,8 +279,7 @@ void UVelmaraLoadingScreenWidget::SelectRandomTip()
 		NSLOCTEXT("VelmaraUI", "LoadTip6", "Alterna entre distintas armas para adaptarte al alcance y velocidad de cada guardián de la catedral.")
 	};
 
-	const int32 Pick = FMath::RandRange(0, Tips.Num() - 1);
-	TipBodyText->SetText(Tips[Pick]);
+	return Tips[FMath::RandRange(0, Tips.Num() - 1)];
 }
 
 void UVelmaraLoadingScreenWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)

@@ -29,6 +29,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "ChaosNiagara",
+			"Enabled": true
+		},
+		{
 			"Name": "OpenImageDenoise",
 			"Enabled": false
 		},

@@ -2,11 +2,14 @@
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
+#include "AIController.h"
+#include "BrainComponent.h"
 #include "GenericTeamAgentInterface.h"
 #include "MotionWarpingComponent.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Camera/CameraComponent.h"
+#include "Engine/Engine.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/TargetingComponent.h"
@@ -18,6 +21,7 @@
 #include "Features/InventorySystem/Core/InventoryComponent.h"
 #include "Features/TotemSystem/Subsystems/TotemSubsystem.h"
 #include "Features/ReanimationSystem/GraveSubsystem.h"
+#include "GenericPool/Core/ActorPoolSubsystem.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GAS/VelmaraAbilityInputID.h"
@@ -81,6 +85,14 @@ void AEntity::BeginPlay()
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	
 	GetSpringArmComponent()->bUsePawnControlRotation = true;
+	GetSpringArmComponent()->ProbeSize = 12.f;
+
+	TArray<UPrimitiveComponent*> PrimitiveComponents;
+	GetComponents<UPrimitiveComponent>(PrimitiveComponents);
+	for (UPrimitiveComponent* Primitive : PrimitiveComponents)
+	{
+		Primitive->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	}
 
 	TArray<USkeletalMeshComponent*> SkeletalMeshComponents;
 	GetComponents<USkeletalMeshComponent>(SkeletalMeshComponents);
@@ -148,9 +160,24 @@ void AEntity::ResetForPoolSpawn()
 	if (!EntityMesh) return;
 
 	bDying = false;
+	if (const AAIController* AIController = Cast<AAIController>(GetController()))
+	{
+		if (UBrainComponent* Brain = AIController->GetBrainComponent())
+		{
+			Brain->RestartLogic();
+		}
+	}
 	GetWorldTimerManager().ClearTimer(DeathRagdollTimerHandle);
+	GetWorldTimerManager().ClearTimer(DeathDissolveTimerHandle);
+	SetMaterialScalar(DissolveParameterName, 0.f);
+	SetDissolveEdgeVisible(true);
 	StopKnockback();
+	EntityMesh->SetSimulatePhysics(false);
+	EntityMesh->SetCollisionProfileName(DefaultEntity->GetMesh()->GetCollisionProfileName());
+	GetCapsuleComponent()->SetCollisionEnabled(DefaultEntity->GetCapsuleComponent()->GetCollisionEnabled());
 	GetCapsuleComponent()->SetCollisionResponseToChannels(DefaultEntity->GetCapsuleComponent()->GetCollisionResponseToChannels());
+	EntityMesh->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	GetCharacterMovement()->SetDefaultMovementMode();
 	if (UAnimInstance* CurrentAnimInstance = EntityMesh->GetAnimInstance())
 	{
@@ -294,6 +321,7 @@ void AEntity::StartDeathRagdoll()
 
 	USkeletalMeshComponent* EntityMesh = GetMesh();
 	EntityMesh->SetCollisionProfileName(TEXT("Ragdoll"));
+	EntityMesh->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	EntityMesh->SetSimulatePhysics(true);
 
 	for (FBodyInstance* Body : EntityMesh->Bodies)
@@ -305,6 +333,46 @@ void AEntity::StartDeathRagdoll()
 		Body->UpdateDampingProperties();
 		Body->SetMaxDepenetrationVelocity(RagdollMaxSpeed);
 		Body->SetLinearVelocity(Body->GetUnrealWorldVelocity().GetClampedToMaxSize(RagdollMaxSpeed), false);
+	}
+}
+
+namespace
+{
+	constexpr float DeathDissolveUpdateInterval = 1.f / 60.f;
+}
+
+void AEntity::StartDeathDissolve()
+{
+	DeathDissolveElapsed = 0.f;
+	SetDissolveEdgeVisible(false);
+	GetWorldTimerManager().SetTimer(DeathDissolveTimerHandle, this, &AEntity::UpdateDeathDissolve, DeathDissolveUpdateInterval, true);
+}
+
+void AEntity::UpdateDeathDissolve()
+{
+	DeathDissolveElapsed += DeathDissolveUpdateInterval;
+
+	const float Alpha = FMath::Clamp(DeathDissolveElapsed / DeathDissolveDuration, 0.f, 1.f);
+	SetMaterialScalar(DissolveParameterName, Alpha);
+
+	if (Alpha >= 1.f)
+	{
+		GetWorldTimerManager().ClearTimer(DeathDissolveTimerHandle);
+		ReturnToActorPool();
+	}
+}
+
+void AEntity::ReturnToActorPool()
+{
+	GetMesh()->SetSimulatePhysics(false);
+
+	if (UActorPoolSubsystem* Pool = GetWorld()->GetSubsystem<UActorPoolSubsystem>())
+	{
+		Pool->ReturnToPool(this);
+	}
+	else
+	{
+		Destroy();
 	}
 }
 
@@ -333,9 +401,32 @@ void AEntity::SpawnDeathOrbs()
 	}
 }
 
+void AEntity::HaltAIBehavior()
+{
+	AAIController* AIController = Cast<AAIController>(GetController());
+	if (!AIController) return;
+
+	if (UBrainComponent* Brain = AIController->GetBrainComponent())
+	{
+		Brain->StopLogic(TEXT("EntityDeath"));
+	}
+	AIController->StopMovement();
+	AIController->ClearFocus(EAIFocusPriority::Gameplay);
+
+	AbilitySystemComponent->CancelAllAbilities();
+	StopAnimMontage();
+	SetWeaponCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
 void AEntity::NotifyDeathToWorld()
 {
+	HaltAIBehavior();
 	SpawnDeathOrbs();
+
+	if (bDissolveOnDeath && !IsPlayerControlled())
+	{
+		GetWorldTimerManager().SetTimer(DeathDissolveTimerHandle, this, &AEntity::StartDeathDissolve, FMath::Max(DeathDissolveDelay, KINDA_SMALL_NUMBER), false);
+	}
 
 	if (UTotemSubsystem* TotemSubsystem = GetWorld()->GetSubsystem<UTotemSubsystem>())
 	{
@@ -469,6 +560,7 @@ void AEntity::PossessedBy(AController* NewController)
 	if (NewController && NewController->IsPlayerController() && SpringArmComponent)
 	{
 		SpringArmComponent->bUsePawnControlRotation = true;
+		GEngine->Exec(GetWorld(), TEXT("r.SetNearClipPlane 2"));
 	}
 }
 
@@ -691,11 +783,31 @@ void AEntity::DeactivateHitFlash()
 
 void AEntity::SetHitFlashAmount(const float Amount)
 {
+	SetMaterialScalar(FName("HitFlashAmount"), Amount);
+}
+
+void AEntity::SetDissolveEdgeVisible(const bool bVisible)
+{
+	for (UMaterialInstanceDynamic* DissolveMaterial : DissolveMaterials)
+	{
+		if (!DissolveMaterial) continue;
+
+		FLinearColor EdgeColor = FLinearColor::Black;
+		if (bVisible && DissolveMaterial->Parent)
+		{
+			DissolveMaterial->Parent->GetVectorParameterValue(FHashedMaterialParameterInfo(DissolveEdgeColorParameterName), EdgeColor);
+		}
+		DissolveMaterial->SetVectorParameterValue(DissolveEdgeColorParameterName, EdgeColor);
+	}
+}
+
+void AEntity::SetMaterialScalar(const FName ParameterName, const float Value)
+{
 	for (UMaterialInstanceDynamic* DissolveMaterial : DissolveMaterials)
 	{
 		if (DissolveMaterial)
 		{
-			DissolveMaterial->SetScalarParameterValue(FName("HitFlashAmount"), Amount);
+			DissolveMaterial->SetScalarParameterValue(ParameterName, Value);
 		}
 	}
 }

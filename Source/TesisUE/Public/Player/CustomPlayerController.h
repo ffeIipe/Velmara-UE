@@ -205,6 +205,8 @@ private:
 	FVector LastKnownHostLocation = FVector::ZeroVector;
 	bool bHasLastKnownHostLocation = false;
 	bool bOriginalBodyProtected = false;
+
+	TArray<TWeakObjectPtr<AActor>> AttachedActorsHiddenByPossession;
 	bool bEndingPossession = false;
 
 	UPROPERTY()

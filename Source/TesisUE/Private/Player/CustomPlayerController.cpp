@@ -328,6 +328,18 @@ void ACustomPlayerController::ProtectOriginalBody()
     if (bOriginalBodyProtected || !OriginalBody) return;
 
     OriginalBody->SetActorHiddenInGame(true);
+
+    TArray<AActor*> AttachedActors;
+    OriginalBody->GetAttachedActors(AttachedActors, false, true);
+    for (AActor* Attached : AttachedActors)
+    {
+        if (!Attached->IsHidden())
+        {
+            Attached->SetActorHiddenInGame(true);
+            AttachedActorsHiddenByPossession.Add(Attached);
+        }
+    }
+
     OriginalBody->SetActorEnableCollision(false);
     OriginalBody->SetCanBeDamaged(false);
 
@@ -371,6 +383,14 @@ void ACustomPlayerController::RestoreOriginalBody(APawn* ReferenceHost)
     OriginalBody->SetActorLocationAndRotation(SafeLocation, SafeRotation, false, nullptr, ETeleportType::TeleportPhysics);
     OriginalBody->SetActorEnableCollision(true);
     OriginalBody->SetActorHiddenInGame(false);
+    for (const TWeakObjectPtr<AActor>& Attached : AttachedActorsHiddenByPossession)
+    {
+        if (Attached.IsValid())
+        {
+            Attached->SetActorHiddenInGame(false);
+        }
+    }
+    AttachedActorsHiddenByPossession.Empty();
     OriginalBody->SetCanBeDamaged(true);
 
     if (ACharacter* OriginalCharacter = Cast<ACharacter>(OriginalBody))

@@ -1,0 +1,20 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "InteractionAimLibrary.generated.h"
+
+UCLASS()
+class TESISUE_API UInteractionAimLibrary : public UBlueprintFunctionLibrary
+{
+	GENERATED_BODY()
+
+public:
+	static constexpr float Range = 260.0f;
+	static constexpr float Radius = 50.0f;
+
+	UFUNCTION(BlueprintPure, Category = "Interaction")
+	static void GetInteractionTrace(const APawn* Pawn, FVector& Start, FVector& End, float& TraceRadius);
+
+	static bool IsActorAimed(const AActor* Actor, const APawn* Pawn);
+};

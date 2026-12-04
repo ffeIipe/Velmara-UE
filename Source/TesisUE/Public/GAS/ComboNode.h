@@ -18,7 +18,13 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CurrentNode | Data")
 	float DamageMultiplier = 1.f;
-    
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CurrentNode | Lunge", meta = (ClampMin = "0", Units = "cm"))
+	float LungeDistance = 100.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CurrentNode | Lunge", meta = (ClampMin = "0", Units = "s"))
+	float LungeDuration = 0.2f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Progression")
 	FGameplayTag RequiredUnlockTag;
 

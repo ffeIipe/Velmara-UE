@@ -293,12 +293,12 @@ void UShamanStaffMagicAbility::PlayTell()
 
 	if (USceneComponent* StaffTip = FindStaffTipComponent(Avatar))
 	{
-		UNiagaraFunctionLibrary::SpawnSystemAttached(TellEffect, StaffTip, StaffTipSocket, FVector::ZeroVector,
+		TellComponent = UNiagaraFunctionLibrary::SpawnSystemAttached(TellEffect, StaffTip, StaffTipSocket, FVector::ZeroVector,
 			FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true);
 		return;
 	}
 
-	UNiagaraFunctionLibrary::SpawnSystemAtLocation(Avatar, TellEffect, GetStaffTipLocation(Avatar));
+	TellComponent = UNiagaraFunctionLibrary::SpawnSystemAtLocation(Avatar, TellEffect, GetStaffTipLocation(Avatar));
 }
 
 void UShamanStaffMagicAbility::HandleAvatarControllerChanged(APawn* Pawn, AController* OldController, AController* NewController)
@@ -320,6 +320,12 @@ void UShamanStaffMagicAbility::StopTelegraph()
 	{
 		ChargeComponent->DestroyComponent();
 		ChargeComponent = nullptr;
+	}
+
+	if (TellComponent)
+	{
+		TellComponent->DestroyComponent();
+		TellComponent = nullptr;
 	}
 
 	if (ChargeAudio)

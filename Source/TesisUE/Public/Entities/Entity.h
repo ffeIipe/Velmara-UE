@@ -144,6 +144,8 @@ public:
 
 	void NotifyDeathToWorld();
 
+	void HaltAIBehavior();
+
 	UFUNCTION(BlueprintCallable, Category = "Death")
 	bool TryStartAnimatedDeath(const FGameplayEventData& DeathPayload);
 
@@ -322,6 +324,35 @@ protected:
 	FTimerHandle DeathRagdollTimerHandle;
 
 	void StartDeathRagdoll();
+
+	UPROPERTY(EditDefaultsOnly, Category = "Death|Dissolve")
+	bool bDissolveOnDeath = true;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Death|Dissolve", meta = (ClampMin = "0", Units = "s"))
+	float DeathDissolveDelay = 3.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Death|Dissolve", meta = (ClampMin = "0.05", Units = "s"))
+	float DeathDissolveDuration = 1.5f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Death|Dissolve")
+	FName DissolveParameterName = TEXT("DeathFade");
+
+	UPROPERTY(EditDefaultsOnly, Category = "Death|Dissolve")
+	FName DissolveEdgeColorParameterName = TEXT("EdgeColor");
+
+	FTimerHandle DeathDissolveTimerHandle;
+
+	float DeathDissolveElapsed = 0.f;
+
+	void StartDeathDissolve();
+
+	void UpdateDeathDissolve();
+
+	void ReturnToActorPool();
+
+	void SetMaterialScalar(FName ParameterName, float Value);
+
+	void SetDissolveEdgeVisible(bool bVisible);
 
 	UFUNCTION(BlueprintCallable)
 	virtual void InitializeAttributeSet();

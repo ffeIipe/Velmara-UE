@@ -19,6 +19,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Velmara|UI")
 	void SelectRandomTip();
 
+	static FText PickRandomTip();
+
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeConstruct() override;
