@@ -7,7 +7,6 @@
 class UAbilitySystemComponent;
 class UAnimMontage;
 class UAnimSequenceBase;
-class UBossCeilingBreakComponent;
 class UBossCombatComponent;
 class UBossSummonComponent;
 class UMaterialInterface;
@@ -75,9 +74,6 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Boss|Components")
 	UBossSummonComponent* GetSummonComponent() const { return SummonComponent; }
-
-	UFUNCTION(BlueprintPure, Category = "Boss|Components")
-	UBossCeilingBreakComponent* GetCeilingBreakComponent() const { return CeilingBreakComponent; }
 
 	UFUNCTION(BlueprintPure, Category = "Boss|Components")
 	UStaticMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
@@ -218,9 +214,6 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Boss|Components")
 	TObjectPtr<UBossSummonComponent> SummonComponent;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Boss|Components")
-	TObjectPtr<UBossCeilingBreakComponent> CeilingBreakComponent;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Boss|Components")
 	TObjectPtr<UStaticMeshComponent> WeaponMesh;

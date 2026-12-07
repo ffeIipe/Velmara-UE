@@ -8,8 +8,6 @@
 #include "Features/SolarBoss/Data/SolarBossTypes.h"
 #include "SolarBossBrainComponent.generated.h"
 
-class ABossCeilingBreakPoint;
-class ABossLightShaft;
 class AEntity;
 class UAbilitySystemComponent;
 class UPaladinBossHealthBar;
@@ -19,14 +17,6 @@ struct FGameplayEffectSpec;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSolarBossModeChanged, ESolarBossMode, NewMode, ESolarBossMode, OldMode);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSolarBossCycleTriggered, int32, CycleIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSolarBossHitByPossessedMinion, AActor*, Minion, float, Damage);
-
-struct FSolarBossShaftRequest
-{
-	FVector Top = FVector::ZeroVector;
-	FVector Floor = FVector::ZeroVector;
-	float Radius = 0.f;
-	TWeakObjectPtr<ABossCeilingBreakPoint> Point;
-};
 
 UCLASS(ClassGroup = (Boss), meta = (BlueprintSpawnableComponent))
 class TESISUE_API USolarBossBrainComponent : public UActorComponent
@@ -41,6 +31,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Solar Boss")
 	TArray<TObjectPtr<AActor>> EncounterListeners;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Solar Boss|Ceiling Rocks")
+	TArray<FSolarBossCeilingRockGroup> CeilingRocksPerCycle;
 
 	UPROPERTY(BlueprintAssignable, Category = "Solar Boss")
 	FOnSolarBossModeChanged OnModeChanged;
@@ -121,17 +114,8 @@ private:
 	bool FindSpawnLocation(const TArray<FVector>& UsedLocations, FVector& OutLocation) const;
 	bool TryFindSpawnLocation(const FVector& Center, float MinRadius, const TArray<FVector>& UsedLocations, FVector& OutLocation) const;
 	void CleanupMinions();
-	void OpenPartialShafts(int32 CycleIndex, AActor* Target);
-	void CollapseWholeCeiling();
-	void OpenShaft(FSolarBossShaftRequest Request);
-	ABossLightShaft* AcquireShaft(const FVector& Location) const;
-	void TrackShaft(ABossLightShaft* Shaft);
-	void CloseAllShafts();
-	void BreakPointDeferred(TWeakObjectPtr<ABossCeilingBreakPoint> Point);
+	void MoveCeilingRocks(int32 CycleIndex) const;
 	void ApplyShockwave() const;
-	bool ResolveShaftFromGround(const FVector& GroundPoint, const AActor* IgnoredActor, FSolarBossShaftRequest& OutRequest) const;
-	bool ResolveShaftFromCeiling(const FVector& CeilingPoint, FSolarBossShaftRequest& OutRequest) const;
-	bool IsFarFromShafts(const FVector& Point, const TArray<FSolarBossShaftRequest>& Requests) const;
 	FBossDamageParams MakeDamageParams(float Damage, const FGameplayTag& DamageTypeTag) const;
 	bool DamageSphere(const FVector& Center, float Radius, const FBossDamageParams& Params, bool bSingleTarget) const;
 
@@ -144,8 +128,6 @@ private:
 	ESolarBossMode Mode = ESolarBossMode::Inactive;
 	FVector ArenaOrigin = FVector::ZeroVector;
 
-	TArray<TWeakObjectPtr<ABossCeilingBreakPoint>> BreakPoints;
-	TArray<TWeakObjectPtr<ABossLightShaft>> ActiveShafts;
 	TArray<TWeakObjectPtr<AActor>> Minions;
 	TArray<int32> PendingCycles;
 	TArray<double> AttackReadyTimes;
@@ -168,7 +150,7 @@ private:
 	bool bInitialized = false;
 	bool bDead = false;
 	bool bEncounterStarted = false;
-	bool bFullCollapseActive = false;
+	bool bFinalCycleReached = false;
 	bool bCycleBreakArmed = false;
 	bool bCeilingBroken = false;
 	bool bCycleMinionsSummoned = false;

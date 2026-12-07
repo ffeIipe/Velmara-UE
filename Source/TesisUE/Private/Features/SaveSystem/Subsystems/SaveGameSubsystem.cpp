@@ -4,6 +4,7 @@
 #include "Engine/World.h"
 #include "Features/SaveSystem/Interfaces/SaveInterface.h"
 #include "EngineUtils.h"
+#include "Engine/BlueprintGeneratedClass.h"
 #include "Features/SaveSystem/Core/SaveComponent.h"
 #include "Features/AttributeTreeSystem/Core/AttributeTreeComponent.h"
 #include "Features/WeaponUpgradeSystem/Core/WeaponUpgradeComponent.h"
@@ -13,6 +14,53 @@
 #include "Player/CustomPlayerController.h"
 #include "SceneEvents/VelmaraGameInstance.h"
 #include "Serialization/ObjectAndNameAsStringProxyArchive.h"
+
+void USaveGameSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+
+	WorldInitializedActorsHandle = FWorldDelegates::OnWorldInitializedActors.AddUObject(this, &USaveGameSubsystem::HandleWorldInitializedActors);
+}
+
+void USaveGameSubsystem::Deinitialize()
+{
+	FWorldDelegates::OnWorldInitializedActors.Remove(WorldInitializedActorsHandle);
+
+	Super::Deinitialize();
+}
+
+void USaveGameSubsystem::HandleWorldInitializedActors(const UWorld::FActorsInitializedParams& Params)
+{
+	if (!bRestoreOnNextLevel || !CurrentSaveGame) return;
+	if (!Params.World || !Params.World->IsGameWorld() || Params.World->GetGameInstance() != GetGameInstance()) return;
+
+	ApplySavedBlueprintPropertiesBeforeBeginPlay(Params.World);
+}
+
+void USaveGameSubsystem::ApplySavedBlueprintPropertiesBeforeBeginPlay(UWorld* World)
+{
+	SaveIDsPresentBeforeBeginPlay.Reset();
+
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		AActor* Actor = *It;
+		if (!Actor->Implements<USaveInterface>()) continue;
+
+		const USaveComponent* SaveComp = Actor->FindComponentByClass<USaveComponent>();
+		if (!SaveComp) continue;
+
+		const FEntitySaveData* Data = CurrentSaveGame->SavedActors.Find(SaveComp->UniqueSaveID);
+		if (!Data) continue;
+
+		SaveIDsPresentBeforeBeginPlay.Add(SaveComp->UniqueSaveID);
+
+		const UFunction* SaveFunction = Actor->GetClass()->FindFunctionByName(GET_FUNCTION_NAME_CHECKED(ISaveInterface, OnSaveGame));
+		if (SaveFunction && Cast<UBlueprintGeneratedClass>(SaveFunction->GetOwnerClass()))
+		{
+			DeserializeProperties(Actor, Data->ByteData);
+		}
+	}
+}
 
 void USaveGameSubsystem::SerializeProperties(UObject* Object, TArray<uint8>& OutBytes)
 {
@@ -131,6 +179,7 @@ void USaveGameSubsystem::RestorePendingLevelState()
 
 	bRestoreOnNextLevel = false;
 	RestoreCurrentLevelState();
+	SaveIDsPresentBeforeBeginPlay.Reset();
 	OnGameLoaded.Broadcast(true);
 }
 
@@ -336,7 +385,7 @@ void USaveGameSubsystem::LoadLevelActors(UPlayerProgressSaveGame* SaveObject) co
 	for (const auto& Pair : SaveObject->SavedActors)
 	{
 		const FGuid SavedID = Pair.Key;
-		if (!ProcessedIDs.Contains(SavedID))
+		if (!ProcessedIDs.Contains(SavedID) && !SaveIDsPresentBeforeBeginPlay.Contains(SavedID))
 		{
 			const FEntitySaveData& Data = Pair.Value;
 			if (Data.ActorClass)

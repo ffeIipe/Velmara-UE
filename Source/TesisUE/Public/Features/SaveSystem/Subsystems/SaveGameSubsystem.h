@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/World.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Features/SaveSystem/Core/PlayerProgressSaveGame.h"
 #include "SaveGameSubsystem.generated.h"
@@ -14,6 +15,9 @@ class TESISUE_API USaveGameSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+
 	UFUNCTION(BlueprintCallable, Category = "SaveSystem")
 	static void SerializeProperties(UObject* Object, TArray<uint8>& OutBytes);
 
@@ -69,6 +73,13 @@ protected:
 	bool bRestoreOnNextLevel = false;
 
 private:
+	void HandleWorldInitializedActors(const UWorld::FActorsInitializedParams& Params);
+	void ApplySavedBlueprintPropertiesBeforeBeginPlay(UWorld* World);
+
+	FDelegateHandle WorldInitializedActorsHandle;
+
+	TSet<FGuid> SaveIDsPresentBeforeBeginPlay;
+
 	FString GetSlotNameFromIndex(int32 SlotIndex) const;
 
 	void SaveLevelActors(UPlayerProgressSaveGame* SaveObject) const;

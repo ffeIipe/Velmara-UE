@@ -17,7 +17,6 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Features/BossSystem/Actors/BossProjectile.h"
-#include "Features/BossSystem/Components/BossCeilingBreakComponent.h"
 #include "Features/BossSystem/Components/BossCombatComponent.h"
 #include "Features/BossSystem/Components/BossSummonComponent.h"
 #include "Features/BossSystem/Core/BossAIController.h"
@@ -100,7 +99,6 @@ ABossEnemy::ABossEnemy()
 
 	CombatComponent = CreateDefaultSubobject<UBossCombatComponent>(TEXT("BossCombat"));
 	SummonComponent = CreateDefaultSubobject<UBossSummonComponent>(TEXT("BossSummon"));
-	CeilingBreakComponent = CreateDefaultSubobject<UBossCeilingBreakComponent>(TEXT("BossCeilingBreak"));
 
 	WeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WeaponMesh"));
 	WeaponMesh->SetupAttachment(GetMesh(), TEXT("hand_r"));
@@ -344,8 +342,6 @@ void ABossEnemy::SetupDefaultAssets()
 	}
 
 	SummonComponent->SummonMontage = FindMontage(TEXT("BossHeavySingleAttack_Montage"));
-	CeilingBreakComponent->BreakMontage = FindMontage(TEXT("BossJumpingAttack_Montage"));
-	CeilingBreakComponent->BreakEventTime = 0.55f;
 
 	EvadeMontages.Reset();
 	const TCHAR* EvadeNames[] = { TEXT("BossDodgeB_Montage"), TEXT("BossDodgeL_Montage"), TEXT("BossDodgeR_Montage") };
@@ -381,7 +377,6 @@ void ABossEnemy::BeginPlay()
 	}
 
 	CombatComponent->SetWeaponComponent(WeaponMesh);
-	CeilingBreakComponent->OnStageChanged.AddUniqueDynamic(this, &ABossEnemy::HandleStageChanged);
 	if (SummonComponent)
 	{
 		SummonComponent->SetCurrentStage(CombatComponent ? CombatComponent->GetStage() : 0);
@@ -478,7 +473,6 @@ void ABossEnemy::MortalDamage_Implementation(const FGameplayEventData DeathPaylo
 
 	CombatComponent->CancelCurrentAction();
 	SummonComponent->OnBossDied();
-	CeilingBreakComponent->OnBossDied();
 
 	if (ABossAIController* BossController = Cast<ABossAIController>(GetController()))
 	{
@@ -753,11 +747,6 @@ AActor* ABossEnemy::GetCombatTarget() const
 void ABossEnemy::HandleHealthChanged(const FOnAttributeChangeData& Data)
 {
 	UpdateHealthBar();
-
-	if (!bDefeated)
-	{
-		CeilingBreakComponent->EvaluateHealth(GetHealthPercent());
-	}
 }
 
 void ABossEnemy::HandleHealthBarAttributeChanged(const FOnAttributeChangeData& Data)

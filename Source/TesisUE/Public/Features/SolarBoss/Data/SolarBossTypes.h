@@ -43,21 +43,21 @@ enum class ESolarBossMinionCleanup : uint8
 };
 
 USTRUCT(BlueprintType)
+struct FSolarBossCeilingRockGroup
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks")
+	TArray<TObjectPtr<AActor>> Rocks;
+};
+
+USTRUCT(BlueprintType)
 struct FSolarBossCycleConfig
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle", meta = (ClampMin = "0", ClampMax = "1"))
 	float HealthThreshold = 0.75f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle")
-	bool bFullCeilingCollapse = false;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle", meta = (ClampMin = "0"))
-	int32 LightShaftCount = 2;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle")
-	bool bOpenShaftOnTarget = true;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle", meta = (ClampMin = "0"))
 	int32 MinionCountToSpawn = 2;

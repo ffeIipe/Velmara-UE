@@ -5,7 +5,6 @@
 #include "Features/SolarBoss/Data/SolarBossTypes.h"
 #include "SolarBossConfigDataAsset.generated.h"
 
-class ABossLightShaft;
 class UCameraShakeBase;
 class UGameplayEffect;
 class UNiagaraSystem;
@@ -110,61 +109,37 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Evade & Kiting", meta = (ClampMin = "1"))
 	int32 EvadeSearchSamples = 12;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight")
-	TObjectPtr<UAnimMontage> CeilingBreakMontage;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0", ClampMax = "1"))
-	float CeilingBreakEventTime = 0.5f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0.1"))
-	float CeilingBreakPlayRate = 1.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0.05"))
-	float CeilingBreakFallbackDuration = 1.1f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0"))
-	float ShockwaveRadius = 420.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0"))
-	float ShockwaveDamage = 12.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight")
-	TSubclassOf<ABossLightShaft> LightShaftClass;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "50"))
-	float ShaftRadius = 250.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0"))
-	float ShaftStagger = 0.35f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0"))
-	float MinShaftSeparation = 480.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = "0"))
 	float ArenaRadius = 1800.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "150"))
-	float ShaftTopHeight = 1200.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks")
+	TObjectPtr<UAnimMontage> CeilingBreakMontage;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "150"))
-	float MaxCeilingTraceHeight = 3000.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks", meta = (ClampMin = "0", ClampMax = "1"))
+	float CeilingBreakEventTime = 0.5f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0"))
-	int32 PrewarmLightShafts = 4;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks", meta = (ClampMin = "0.1"))
+	float CeilingBreakPlayRate = 1.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight")
-	bool bCloseShaftsOnDeath = true;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks", meta = (ClampMin = "0.05"))
+	float CeilingBreakFallbackDuration = 1.1f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks", meta = (ClampMin = "0"))
+	float ShockwaveRadius = 420.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks", meta = (ClampMin = "0"))
+	float ShockwaveDamage = 12.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks")
 	TSubclassOf<UCameraShakeBase> BreakCameraShake;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight", meta = (ClampMin = "0"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks", meta = (ClampMin = "0"))
 	float BreakCameraShakeRadius = 3000.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks")
 	TObjectPtr<USoundBase> BreakSound;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Break & Sunlight")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks")
 	TObjectPtr<UNiagaraSystem> BreakEffect;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Summoning")

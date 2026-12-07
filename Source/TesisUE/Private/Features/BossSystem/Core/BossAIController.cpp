@@ -6,7 +6,6 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "Entities/Entity.h"
-#include "Features/BossSystem/Components/BossCeilingBreakComponent.h"
 #include "Features/BossSystem/Components/BossCombatComponent.h"
 #include "Features/BossSystem/Components/BossSummonComponent.h"
 #include "Features/BossSystem/Core/BossEnemy.h"
@@ -72,13 +71,11 @@ void ABossAIController::Tick(const float DeltaSeconds)
 		return;
 	}
 
-	const UBossCeilingBreakComponent* Ceiling = BossPawn->GetCeilingBreakComponent();
-	const bool bStagePending = Ceiling && Ceiling->HasPendingStage();
 	const double Now = GetWorld()->GetTimeSeconds();
 
 	if (BrainState == EBossBrainState::Staggered)
 	{
-		if (bStagePending || Now >= StaggerUntil)
+		if (Now >= StaggerUntil)
 		{
 			ClearStaggerState();
 			RecoverUntil = 0.0;
@@ -112,14 +109,9 @@ void ABossAIController::Tick(const float DeltaSeconds)
 		BossPawn->StartEncounter();
 	}
 
-	if (bStagePending && Ceiling->bInterruptAttacks && Combat->IsAttacking())
-	{
-		Combat->CancelCurrentAction();
-	}
-
 	if (Combat->IsBusy()) return;
 
-	if (Now < RecoverUntil && !bStagePending)
+	if (Now < RecoverUntil)
 	{
 		if (bWantsToEvade && TryEvade()) return;
 
@@ -143,16 +135,6 @@ void ABossAIController::RunDecision(AActor* Target)
 {
 	ABossEnemy* BossPawn = Boss.Get();
 	UBossCombatComponent* Combat = BossPawn->GetCombatComponent();
-
-	if (UBossCeilingBreakComponent* Ceiling = BossPawn->GetCeilingBreakComponent(); Ceiling && Ceiling->HasPendingStage())
-	{
-		StopMovement();
-		if (Ceiling->ExecutePendingStage(Target))
-		{
-			BrainState = EBossBrainState::BreakingCeiling;
-			return;
-		}
-	}
 
 	UBossSummonComponent* Summon = BossPawn->GetSummonComponent();
 	if (Summon && Summon->NeedsEmergencySummon())

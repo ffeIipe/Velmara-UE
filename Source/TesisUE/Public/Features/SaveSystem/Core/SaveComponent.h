@@ -24,4 +24,13 @@ public:
     
 	UFUNCTION(BlueprintCallable, Category = "Save System")
 	void InvalidateSaveID();
+
+#if WITH_EDITOR
+	virtual void OnRegister() override;
+	virtual void PostEditImport() override;
+	virtual void PostDuplicate(EDuplicateMode::Type DuplicateMode) override;
+
+private:
+	bool ShouldManageSaveIDInEditor() const;
+#endif
 };

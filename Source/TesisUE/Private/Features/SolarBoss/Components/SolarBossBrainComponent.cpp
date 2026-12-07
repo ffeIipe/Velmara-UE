@@ -19,8 +19,6 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "Entities/Entity.h"
-#include "Features/BossSystem/Actors/BossCeilingBreakPoint.h"
-#include "Features/BossSystem/Actors/BossLightShaft.h"
 #include "Features/BossSystem/Core/BossSystemLibrary.h"
 #include "Features/SolarBoss/Data/SolarBossConfigDataAsset.h"
 #include "Features/TotemSystem/Core/TotemChargeComponent.h"
@@ -39,7 +37,6 @@ namespace SolarBossBrain
 {
 	constexpr int32 MaxPlacementAttempts = 16;
 	constexpr float MinSeparationBetweenMinions = 160.f;
-	constexpr float MinShaftHeight = 150.f;
 }
 
 USolarBossBrainComponent::USolarBossBrainComponent()
@@ -93,14 +90,6 @@ void USolarBossBrainComponent::InitializeBrain()
 	OwnerEntity->bKnockbackResistant = false;
 	ArenaOrigin = OwnerEntity->GetActorLocation();
 
-	for (TActorIterator<ABossCeilingBreakPoint> It(GetWorld()); It; ++It)
-	{
-		if (FVector::Dist2D(It->GetActorLocation(), ArenaOrigin) <= Config->ArenaRadius)
-		{
-			BreakPoints.Add(*It);
-		}
-	}
-
 	if (UActorPoolSubsystem* Pool = GetWorld()->GetSubsystem<UActorPoolSubsystem>())
 	{
 		TArray<TSubclassOf<AActor>> MinionClasses = Config->DefaultMinionClasses;
@@ -118,11 +107,6 @@ void USolarBossBrainComponent::InitializeBrain()
 			{
 				Pool->InitializePool(MinionClass, Config->PrewarmMinionsPerClass - Pool->GetInactiveCount(MinionClass));
 			}
-		}
-
-		if (UClass* ShaftClass = Config->LightShaftClass.Get())
-		{
-			Pool->InitializePool(ShaftClass, Config->PrewarmLightShafts - Pool->GetInactiveCount(ShaftClass));
 		}
 	}
 
@@ -393,7 +377,7 @@ void USolarBossBrainComponent::EvaluateState(AActor* Target)
 
 	UpdateModeFromMinions();
 
-	if (!bFullCollapseActive || Minions.Num() + PendingSpawns >= Config->MinGuaranteedMinionsFinalCycle)
+	if (!bFinalCycleReached || Minions.Num() + PendingSpawns >= Config->MinGuaranteedMinionsFinalCycle)
 	{
 		bNeedsEmergencySummon = false;
 		StarvationStartTime = -1.0;
@@ -416,7 +400,7 @@ void USolarBossBrainComponent::EvaluateState(AActor* Target)
 void USolarBossBrainComponent::UpdateModeFromMinions()
 {
 	const bool bEvade = Config->Cycles.IsValidIndex(CompletedCycles - 1)
-		&& (bFullCollapseActive || GetAliveMinionCount() + PendingSpawns >= Config->Cycles[CompletedCycles - 1].MinMinionsToStayEvading);
+		&& (bFinalCycleReached || GetAliveMinionCount() + PendingSpawns >= Config->Cycles[CompletedCycles - 1].MinMinionsToStayEvading);
 
 	const ESolarBossMode Desired = bEvade ? ESolarBossMode::EvadeWithMinions : ESolarBossMode::BullyMelee;
 	if (Mode != Desired)
@@ -588,13 +572,19 @@ void USolarBossBrainComponent::ExecuteCeilingBreak(AActor* Target)
 
 	ApplyShockwave();
 
-	if (Config->Cycles[ActiveCycleIndex].bFullCeilingCollapse)
+	MoveCeilingRocks(ActiveCycleIndex);
+}
+
+void USolarBossBrainComponent::MoveCeilingRocks(const int32 CycleIndex) const
+{
+	if (!CeilingRocksPerCycle.IsValidIndex(CycleIndex)) return;
+
+	for (AActor* Rock : CeilingRocksPerCycle[CycleIndex].Rocks)
 	{
-		CollapseWholeCeiling();
-	}
-	else
-	{
-		OpenPartialShafts(ActiveCycleIndex, Target);
+		if (IsValid(Rock) && Rock->Implements<USignalReceiver>())
+		{
+			ISignalReceiver::Execute_ReceiveSignal(Rock, true, GetOwner());
+		}
 	}
 }
 
@@ -610,7 +600,7 @@ void USolarBossBrainComponent::CompleteCycleBreak()
 {
 	if (!CanActInWorld() || !Config->Cycles.IsValidIndex(ActiveCycleIndex)) return;
 
-	bFullCollapseActive = bFullCollapseActive || Config->Cycles[ActiveCycleIndex].bFullCeilingCollapse;
+	bFinalCycleReached = bFinalCycleReached || ActiveCycleIndex == Config->Cycles.Num() - 1;
 	CompletedCycles = ActiveCycleIndex + 1;
 	PendingCycles.Remove(ActiveCycleIndex);
 	ActiveCycleIndex = INDEX_NONE;
@@ -628,7 +618,7 @@ void USolarBossBrainComponent::CompleteCycleBreak()
 
 void USolarBossBrainComponent::SummonEmergencyMinions(AActor* Target)
 {
-	if (!CanActInWorld() || !bFullCollapseActive) return;
+	if (!CanActInWorld() || !bFinalCycleReached) return;
 
 	PruneMinions();
 
@@ -653,7 +643,7 @@ void USolarBossBrainComponent::SummonMinions(AActor* Target, const int32 Count)
 	PruneMinions();
 
 	const FSolarBossCycleConfig* Cycle = GetCurrentCycle();
-	const bool bFinal = bFullCollapseActive || (Cycle && Cycle->bFullCeilingCollapse);
+	const bool bFinal = bFinalCycleReached || (Cycle && Cycle == &Config->Cycles.Last());
 	int32 Capacity = bFinal ? Config->MaxAliveMinionsFinalCycle : Config->MaxAliveMinions;
 	if (Cycle && Cycle->MaxAliveMinionsOverride > 0)
 	{
@@ -962,250 +952,6 @@ bool USolarBossBrainComponent::TryMeleeSphereHit(const int32 AttackIndex)
 	return DamageSphere(Center, Attack.HitSphereRadius, MakeDamageParams(Attack.BaseDamage, Attack.DamageTypeTag), true);
 }
 
-void USolarBossBrainComponent::OpenPartialShafts(const int32 CycleIndex, AActor* Target)
-{
-	const FSolarBossCycleConfig& Cycle = Config->Cycles[CycleIndex];
-	int32 Remaining = Cycle.LightShaftCount;
-	TArray<FSolarBossShaftRequest> Requests;
-
-	if (Cycle.bOpenShaftOnTarget && Target && Remaining > 0)
-	{
-		FSolarBossShaftRequest Request;
-		if (ResolveShaftFromGround(Target->GetActorLocation(), Target, Request) && IsFarFromShafts(Request.Floor, Requests))
-		{
-			Requests.Add(Request);
-			--Remaining;
-		}
-	}
-
-	TArray<ABossCeilingBreakPoint*> Candidates;
-	for (const TWeakObjectPtr<ABossCeilingBreakPoint>& Point : BreakPoints)
-	{
-		if (Point.IsValid() && Point->CanBreakAtStage(CycleIndex))
-		{
-			Candidates.Add(Point.Get());
-		}
-	}
-
-	for (int32 Index = Candidates.Num() - 1; Index > 0; --Index)
-	{
-		Candidates.Swap(Index, FMath::RandRange(0, Index));
-	}
-
-	for (ABossCeilingBreakPoint* Point : Candidates)
-	{
-		if (Remaining <= 0) break;
-
-		FSolarBossShaftRequest Request;
-		if (!ResolveShaftFromCeiling(Point->GetActorLocation(), Request)) continue;
-		if (!IsFarFromShafts(Request.Floor, Requests)) continue;
-
-		Request.Point = Point;
-		if (Point->ShaftRadiusOverride > 0.f)
-		{
-			Request.Radius = Point->ShaftRadiusOverride;
-		}
-
-		Requests.Add(Request);
-		--Remaining;
-	}
-
-	UNavigationSystemV1* NavSystem = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
-	for (int32 Attempt = 0; NavSystem && Remaining > 0 && Attempt < SolarBossBrain::MaxPlacementAttempts * Cycle.LightShaftCount; ++Attempt)
-	{
-		FNavLocation NavLocation;
-		if (!NavSystem->GetRandomReachablePointInRadius(ArenaOrigin, Config->ArenaRadius, NavLocation)) continue;
-		if (!IsFarFromShafts(NavLocation.Location, Requests)) continue;
-
-		FSolarBossShaftRequest Request;
-		if (ResolveShaftFromGround(NavLocation.Location, nullptr, Request))
-		{
-			Requests.Add(Request);
-			--Remaining;
-		}
-	}
-
-	for (int32 Index = 0; Index < Requests.Num(); ++Index)
-	{
-		const float Delay = Config->ShaftStagger * Index;
-		if (Delay <= 0.f)
-		{
-			OpenShaft(Requests[Index]);
-			continue;
-		}
-
-		FTimerHandle Handle;
-		GetWorld()->GetTimerManager().SetTimer(Handle,
-			FTimerDelegate::CreateUObject(this, &USolarBossBrainComponent::OpenShaft, Requests[Index]), Delay, false);
-	}
-}
-
-void USolarBossBrainComponent::CollapseWholeCeiling()
-{
-	FCollisionQueryParams TraceParams(SCENE_QUERY_STAT(SolarBossFullCollapse), false, GetOwner());
-	int32 CollapseIndex = 0;
-
-	for (const TWeakObjectPtr<ABossCeilingBreakPoint>& Point : BreakPoints)
-	{
-		if (!Point.IsValid()) continue;
-
-		TraceParams.AddIgnoredActor(Point.Get());
-		if (Point->IsBroken()) continue;
-
-		const float Delay = Config->ShaftStagger * CollapseIndex++;
-		if (Delay <= 0.f)
-		{
-			Point->Break();
-			continue;
-		}
-
-		FTimerHandle Handle;
-		GetWorld()->GetTimerManager().SetTimer(Handle,
-			FTimerDelegate::CreateUObject(this, &USolarBossBrainComponent::BreakPointDeferred, Point), Delay, false);
-	}
-
-	FVector Floor = ArenaOrigin;
-	FHitResult FloorHit;
-	if (GetWorld()->LineTraceSingleByChannel(FloorHit, ArenaOrigin + FVector(0.f, 0.f, 200.f),
-		ArenaOrigin - FVector(0.f, 0.f, Config->MaxCeilingTraceHeight), ECC_WorldStatic, TraceParams))
-	{
-		Floor.Z = FloorHit.ImpactPoint.Z;
-	}
-
-	const FVector Top = Floor + FVector(0.f, 0.f, Config->ShaftTopHeight);
-
-	CloseAllShafts();
-
-	if (ABossLightShaft* Shaft = AcquireShaft(Top))
-	{
-		Shaft->OpenFullArenaShaft(Top, Floor, Config->ArenaRadius, GetOwner(), MakeDamageParams(Config->ShockwaveDamage, FGameplayTag()));
-		TrackShaft(Shaft);
-	}
-}
-
-void USolarBossBrainComponent::BreakPointDeferred(const TWeakObjectPtr<ABossCeilingBreakPoint> Point)
-{
-	if (ABossCeilingBreakPoint* BreakPoint = Point.Get(); BreakPoint && !BreakPoint->IsBroken())
-	{
-		BreakPoint->Break();
-	}
-}
-
-ABossLightShaft* USolarBossBrainComponent::AcquireShaft(const FVector& Location) const
-{
-	UClass* ShaftClass = Config->LightShaftClass.Get();
-	if (!ShaftClass) return nullptr;
-
-	if (UActorPoolSubsystem* Pool = GetWorld()->GetSubsystem<UActorPoolSubsystem>())
-	{
-		if (ABossLightShaft* Pooled = Cast<ABossLightShaft>(Pool->GetActorFromPool(ShaftClass, FTransform(Location))))
-		{
-			return Pooled;
-		}
-	}
-
-	FActorSpawnParameters SpawnParams;
-	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	return GetWorld()->SpawnActor<ABossLightShaft>(ShaftClass, Location, FRotator::ZeroRotator, SpawnParams);
-}
-
-void USolarBossBrainComponent::OpenShaft(const FSolarBossShaftRequest Request)
-{
-	if (ABossLightShaft* Shaft = AcquireShaft(Request.Top))
-	{
-		Shaft->OpenShaft(GetOwner(), Request.Top, Request.Floor, Request.Radius,
-			MakeDamageParams(Config->ShockwaveDamage, FGameplayTag()), Request.Point.Get());
-		TrackShaft(Shaft);
-	}
-}
-
-void USolarBossBrainComponent::TrackShaft(ABossLightShaft* Shaft)
-{
-	ActiveShafts.RemoveAll([](const TWeakObjectPtr<ABossLightShaft>& Existing) { return !Existing.IsValid() || Existing->IsHidden(); });
-	ActiveShafts.AddUnique(Shaft);
-}
-
-void USolarBossBrainComponent::CloseAllShafts()
-{
-	for (const TWeakObjectPtr<ABossLightShaft>& Shaft : ActiveShafts)
-	{
-		if (Shaft.IsValid())
-		{
-			Shaft->CloseShaft();
-		}
-	}
-	ActiveShafts.Reset();
-}
-
-bool USolarBossBrainComponent::ResolveShaftFromGround(const FVector& GroundPoint, const AActor* IgnoredActor, FSolarBossShaftRequest& OutRequest) const
-{
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(SolarBossCeilingTrace), false, GetOwner());
-	if (IgnoredActor)
-	{
-		Params.AddIgnoredActor(IgnoredActor);
-
-		TArray<AActor*> AttachedActors;
-		IgnoredActor->GetAttachedActors(AttachedActors, true, true);
-		Params.AddIgnoredActors(AttachedActors);
-	}
-
-	FVector Floor = GroundPoint;
-	FHitResult FloorHit;
-	if (GetWorld()->LineTraceSingleByChannel(FloorHit, GroundPoint + FVector(0.f, 0.f, 50.f), GroundPoint - FVector(0.f, 0.f, 1000.f), ECC_Visibility, Params))
-	{
-		Floor = FloorHit.ImpactPoint;
-	}
-
-	FVector Top = Floor + FVector(0.f, 0.f, Config->ShaftTopHeight);
-	FHitResult CeilingHit;
-	if (GetWorld()->LineTraceSingleByChannel(CeilingHit, Floor + FVector(0.f, 0.f, 120.f), Floor + FVector(0.f, 0.f, Config->MaxCeilingTraceHeight), ECC_Visibility, Params))
-	{
-		Top = FVector(CeilingHit.ImpactPoint) - FVector(0.f, 0.f, 5.f);
-	}
-
-	if (Top.Z - Floor.Z < SolarBossBrain::MinShaftHeight) return false;
-
-	OutRequest.Top = Top;
-	OutRequest.Floor = Floor;
-	OutRequest.Radius = Config->ShaftRadius;
-	return true;
-}
-
-bool USolarBossBrainComponent::ResolveShaftFromCeiling(const FVector& CeilingPoint, FSolarBossShaftRequest& OutRequest) const
-{
-	const FCollisionQueryParams Params(SCENE_QUERY_STAT(SolarBossCeilingTrace), false, GetOwner());
-	const FVector Start = CeilingPoint - FVector(0.f, 0.f, 20.f);
-
-	FVector Floor = CeilingPoint - FVector(0.f, 0.f, Config->ShaftTopHeight);
-	FHitResult FloorHit;
-	if (GetWorld()->LineTraceSingleByChannel(FloorHit, Start, Start - FVector(0.f, 0.f, Config->MaxCeilingTraceHeight), ECC_Visibility, Params))
-	{
-		Floor = FloorHit.ImpactPoint;
-	}
-
-	if (CeilingPoint.Z - Floor.Z < SolarBossBrain::MinShaftHeight) return false;
-
-	OutRequest.Top = CeilingPoint;
-	OutRequest.Floor = Floor;
-	OutRequest.Radius = Config->ShaftRadius;
-	return true;
-}
-
-bool USolarBossBrainComponent::IsFarFromShafts(const FVector& Point, const TArray<FSolarBossShaftRequest>& Requests) const
-{
-	for (const FSolarBossShaftRequest& Request : Requests)
-	{
-		if (FVector::Dist2D(Request.Floor, Point) < Config->MinShaftSeparation) return false;
-	}
-
-	for (const TWeakObjectPtr<ABossLightShaft>& Shaft : ActiveShafts)
-	{
-		if (Shaft.IsValid() && !Shaft->IsHidden() && FVector::Dist2D(Shaft->GetFloorLocation(), Point) < Config->MinShaftSeparation) return false;
-	}
-
-	return true;
-}
-
 void USolarBossBrainComponent::HandleDeath()
 {
 	if (bDead) return;
@@ -1225,11 +971,6 @@ void USolarBossBrainComponent::HandleDeath()
 	SetMode(ESolarBossMode::Dead);
 	SignalEncounterListeners(false);
 	CleanupMinions();
-
-	if (Config->bCloseShaftsOnDeath)
-	{
-		CloseAllShafts();
-	}
 
 	UpdateHealthBar();
 	if (Config->HealthBarHideDelay > 0.f)

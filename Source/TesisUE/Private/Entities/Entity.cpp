@@ -237,6 +237,13 @@ void AEntity::OnPostGameLoaded_Implementation()
 	{
 		InventoryComponent->ReconstructInventory();
 	}
+
+	if (!IsPlayerControlled() && AbilitySystemComponent
+		&& AbilitySystemComponent->HasAttributeSetForAttribute(UVelmaraAttributeSet::GetHealthAttribute())
+		&& AbilitySystemComponent->GetNumericAttribute(UVelmaraAttributeSet::GetHealthAttribute()) <= 0.f)
+	{
+		ReturnToActorPool();
+	}
 }
 
 void AEntity::OnLoadGame_Implementation(const FEntitySaveData& InData)

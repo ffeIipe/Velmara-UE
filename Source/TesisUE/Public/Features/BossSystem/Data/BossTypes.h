@@ -174,32 +174,3 @@ struct FBossAttackDefinition
 	float RecoveryTime = 0.8f;
 };
 
-USTRUCT(BlueprintType)
-struct FBossCeilingStage
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stage", meta = (ClampMin = "0", ClampMax = "1"))
-	float HealthThreshold = 0.75f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stage", meta = (ClampMin = "0"))
-	int32 ShaftCount = 2;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stage")
-	bool bOpenShaftOnTarget = true;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stage")
-	bool bSummonMinions = true;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stage", meta = (EditCondition = "bSummonMinions", ClampMin = "0"))
-	int32 MinionCountOverride = 0;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boss Ceiling")
-	bool bFullArenaCollapse = false;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boss Ceiling")
-	bool bActivateSolarShield = false;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boss Ceiling", meta = (ClampMin = "0.0"))
-	float SolarShieldAmountOverride = 0.f;
-};

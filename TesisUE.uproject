@@ -7,7 +7,7 @@
 		{
 			"Name": "TesisUE",
 			"Type": "Runtime",
-			"LoadingPhase": "Default",
+			"LoadingPhase": "PostDefault",
 			"AdditionalDependencies": [
 				"Engine",
 				"UMG",
