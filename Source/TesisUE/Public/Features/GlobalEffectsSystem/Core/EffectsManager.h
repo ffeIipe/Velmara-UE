@@ -18,6 +18,8 @@ class TESISUE_API UEffectsManager : public UWorldSubsystem, public FTickableGame
 	GENERATED_BODY()
 
 public:
+	static bool IsGameFeelEnabled();
+
 	virtual void PlayGameplayEffect_Implementation(FGameplayTag EffectTag, FVector Location) override;
 	
 	UFUNCTION(BlueprintCallable)

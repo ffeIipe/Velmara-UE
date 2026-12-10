@@ -7,6 +7,20 @@
 #include "Features/GlobalEffectsSystem/Settings/EffectsManagerSettings.h"
 #include "Kismet/GameplayStatics.h"
 
+namespace
+{
+	bool bGameFeelEnabled = true;
+	FAutoConsoleVariableRef CVarGameFeelEnabled(
+		TEXT("velmara.GameFeel"),
+		bGameFeelEnabled,
+		TEXT("1 = camera shake, zoom, hit stop, time warp and hit flash enabled. 0 = all disabled."));
+}
+
+bool UEffectsManager::IsGameFeelEnabled()
+{
+	return bGameFeelEnabled;
+}
+
 void UEffectsManager::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
@@ -118,13 +132,12 @@ void UEffectsManager::PlayGameplayEffect_Implementation(FGameplayTag EffectTag, 
 
 void UEffectsManager::CameraShake(const FGameplayTag EffectTag, const FVector& Epicenter) const
 {
-	if (!Data) return;
+	if (!Data || !bGameFeelEnabled) return;
 
 	if (const FCameraShakeType* FoundConfig = Data->CameraShakes.Find(EffectTag))
 	{
 		if (FoundConfig->ShakeClass)
 		{
-			if (GEngine) GEngine->AddOnScreenDebugMessage(INDEX_NONE, 3.f, FColor::White, "CameraShake executed...");
 			UGameplayStatics::PlayWorldCameraShake(this, FoundConfig->ShakeClass, Epicenter, FoundConfig->InnerRadius, FoundConfig->OuterRadius, FoundConfig->Falloff);
 		}
 	}
@@ -132,6 +145,8 @@ void UEffectsManager::CameraShake(const FGameplayTag EffectTag, const FVector& E
 
 void UEffectsManager::CameraZoom(const FGameplayTag CameraZoomTag)
 {
+	if (!bGameFeelEnabled) return;
+
 	const FCameraZoomType* Config = Data ? Data->CameraZooms.Find(CameraZoomTag) : nullptr;
 	if (!Config) return;
 
@@ -143,7 +158,7 @@ void UEffectsManager::CameraZoom(const FGameplayTag CameraZoomTag)
 
 void UEffectsManager::BeginHeldCameraZoom(const FGameplayTag CameraZoomTag, const float ZoomInDuration, UObject* Source)
 {
-	if (!Source) return;
+	if (!Source || !bGameFeelEnabled) return;
 
 	const FCameraZoomType* Config = Data ? Data->CameraZooms.Find(CameraZoomTag) : nullptr;
 	if (!Config)
@@ -183,7 +198,7 @@ UChargeZoomCameraModifier* UEffectsManager::FindOrAddZoomModifier() const
 
 void UEffectsManager::HitStop(const FGameplayTag HitStopTag)
 {
-	if (!Data) return;
+	if (!Data || !bGameFeelEnabled) return;
 
 	if (const FHitStopType* FoundConfig = Data->HitStops.Find(HitStopTag))
 	{
@@ -194,7 +209,7 @@ void UEffectsManager::HitStop(const FGameplayTag HitStopTag)
 
 void UEffectsManager::TimeWarp(const FGameplayTag TimeWarpTag)
 {
-	if (!Data) return;
+	if (!Data || !bGameFeelEnabled) return;
 
 	if (const FTimeWarpType* FoundConfig = Data->TimeWarps.Find(TimeWarpTag))
 	{

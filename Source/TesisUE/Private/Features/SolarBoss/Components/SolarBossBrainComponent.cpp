@@ -16,6 +16,7 @@
 #include "Camera/CameraShakeBase.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/DirectionalLight.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "Entities/Entity.h"
@@ -89,6 +90,15 @@ void USolarBossBrainComponent::InitializeBrain()
 
 	OwnerEntity->bKnockbackResistant = false;
 	ArenaOrigin = OwnerEntity->GetActorLocation();
+
+	if (!SunLight)
+	{
+		for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
+		{
+			SunLight = *It;
+			break;
+		}
+	}
 
 	if (UActorPoolSubsystem* Pool = GetWorld()->GetSubsystem<UActorPoolSubsystem>())
 	{
@@ -407,6 +417,64 @@ void USolarBossBrainComponent::UpdateModeFromMinions()
 	{
 		SetMode(Desired);
 	}
+}
+
+FVector USolarBossBrainComponent::GetSunDirection() const
+{
+	return SunLight ? -SunLight->GetActorForwardVector() : FVector::ZeroVector;
+}
+
+bool USolarBossBrainComponent::IsLocationSunlit(const FVector& Location) const
+{
+	const FVector SunDirection = GetSunDirection();
+	if (SunDirection.IsNearlyZero()) return false;
+
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(SolarBossSunlitTest), false, GetOwner());
+	FCollisionResponseParams ResponseParams;
+	ResponseParams.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+	ResponseParams.CollisionResponse.SetResponse(ECC_PhysicsBody, ECR_Ignore);
+
+	const float Clearance = Config->SunlitClearanceRadius;
+	const FVector Offsets[] = {
+		FVector::ZeroVector,
+		FVector(Clearance, 0.f, 0.f),
+		FVector(-Clearance, 0.f, 0.f),
+		FVector(0.f, Clearance, 0.f),
+		FVector(0.f, -Clearance, 0.f)
+	};
+
+	for (const FVector& Offset : Offsets)
+	{
+		const FVector Start = Location + Offset + FVector(0.f, 0.f, 50.f);
+		if (GetWorld()->LineTraceTestByChannel(Start, Start + SunDirection * Config->SunTraceDistance, ECC_Visibility, Params, ResponseParams))
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+bool USolarBossBrainComponent::IsSunSeekingActive() const
+{
+	return Config->bEvadeSeeksSunlight && CompletedCycles >= 1 && Mode == ESolarBossMode::EvadeWithMinions;
+}
+
+bool USolarBossBrainComponent::ShouldCounterattackInSun(const AActor* Target) const
+{
+	if (Mode != ESolarBossMode::EvadeWithMinions || !Target) return false;
+
+	const APawn* TargetPawn = Cast<APawn>(Target);
+	const ACustomPlayerController* PlayerController = TargetPawn ? Cast<ACustomPlayerController>(TargetPawn->GetController()) : nullptr;
+	if (PlayerController && PlayerController->IsPossessing()) return false;
+
+	return FVector::Dist2D(GetOwner()->GetActorLocation(), Target->GetActorLocation()) <= Config->SunCounterattackRadius
+		&& IsLocationSunlit(Target->GetActorLocation() - FVector(0.f, 0.f, 50.f));
+}
+
+float USolarBossBrainComponent::GetSunPatchHoldTime() const
+{
+	return Config->Cycles.IsValidIndex(CompletedCycles - 1) ? Config->Cycles[CompletedCycles - 1].SunPatchHoldTime : 0.f;
 }
 
 bool USolarBossBrainComponent::IsReactiveDodgeReady() const

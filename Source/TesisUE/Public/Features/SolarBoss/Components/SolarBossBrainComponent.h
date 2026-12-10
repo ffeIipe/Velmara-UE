@@ -35,6 +35,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Solar Boss|Ceiling Rocks")
 	TArray<FSolarBossCeilingRockGroup> CeilingRocksPerCycle;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Solar Boss|Sun")
+	TObjectPtr<AActor> SunLight;
+
 	UPROPERTY(BlueprintAssignable, Category = "Solar Boss")
 	FOnSolarBossModeChanged OnModeChanged;
 
@@ -65,6 +68,11 @@ public:
 	bool NeedsEmergencySummon() const { return bNeedsEmergencySummon; }
 	bool IsReactiveDodgeReady() const;
 	FVector GetArenaOrigin() const { return ArenaOrigin; }
+	FVector GetSunDirection() const;
+	bool IsLocationSunlit(const FVector& Location) const;
+	bool IsSunSeekingActive() const;
+	bool ShouldCounterattackInSun(const AActor* Target) const;
+	float GetSunPatchHoldTime() const;
 
 	void EvaluateState(AActor* Target);
 

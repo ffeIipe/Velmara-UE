@@ -42,11 +42,13 @@ void UBTService_SolarBossEvaluator::TickNode(UBehaviorTreeComponent& OwnerComp, 
 
 	Brain->EvaluateState(Target);
 
-	const bool bPanic = Brain->GetMode() == ESolarBossMode::EvadeWithMinions
+	const bool bCounterattack = Brain->ShouldCounterattackInSun(Target);
+	const bool bPanic = !bCounterattack && Brain->GetMode() == ESolarBossMode::EvadeWithMinions
 		&& Distance <= Brain->Config->EvadePanicDodgeRadius && Brain->IsReactiveDodgeReady();
+	const ESolarBossMode EffectiveMode = bCounterattack ? ESolarBossMode::BullyMelee : Brain->GetMode();
 
 	Blackboard->SetValueAsObject(TEXT("TargetActor"), Target);
-	Blackboard->SetValueAsEnum(TEXT("BossMode"), static_cast<uint8>(Brain->GetMode()));
+	Blackboard->SetValueAsEnum(TEXT("BossMode"), static_cast<uint8>(EffectiveMode));
 	Blackboard->SetValueAsFloat(TEXT("DistanceToTarget"), Distance);
 	Blackboard->SetValueAsInt(TEXT("AliveMinionCount"), Brain->GetAliveMinionCount());
 	Blackboard->SetValueAsBool(TEXT("bEncounterStarted"), Brain->HasEncounterStarted());

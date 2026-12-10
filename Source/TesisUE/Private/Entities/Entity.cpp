@@ -34,6 +34,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Subsystems/OrbsPoolManager.h"
 #include "Serialization/ObjectAndNameAsStringProxyArchive.h"
+#include "Features/GlobalEffectsSystem/Core/EffectsManager.h"
 
 AEntity::AEntity()
 {
@@ -760,6 +761,8 @@ namespace
 
 void AEntity::HitFlash(const float Duration, const float Amount)
 {
+	if (!UEffectsManager::IsGameFeelEnabled()) return;
+
 	HitFlashPeakAmount = Amount;
 	HitFlashDuration = FMath::Max(Duration, KINDA_SMALL_NUMBER);
 	HitFlashElapsed = 0.f;

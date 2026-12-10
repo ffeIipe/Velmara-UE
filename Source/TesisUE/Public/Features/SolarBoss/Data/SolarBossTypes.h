@@ -73,6 +73,9 @@ struct FSolarBossCycleConfig
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle")
 	float WalkSpeedBonus = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle", meta = (ClampMin = "0"))
+	float SunPatchHoldTime = 6.f;
 };
 
 USTRUCT(BlueprintType)

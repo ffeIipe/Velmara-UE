@@ -112,6 +112,30 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = "0"))
 	float ArenaRadius = 1800.f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sun Seeking")
+	bool bEvadeSeeksSunlight = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sun Seeking", meta = (ClampMin = "50"))
+	float SunGridSpacing = 200.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sun Seeking", meta = (ClampMin = "0"))
+	float SunTraceDistance = 50000.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sun Seeking", meta = (ClampMin = "0"))
+	float SunlitClearanceRadius = 90.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sun Seeking", meta = (ClampMin = "0"))
+	float SunPatchMinHopDistance = 500.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sun Seeking", meta = (ClampMin = "0"))
+	float SunCounterattackRadius = 700.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sun Seeking", meta = (ClampMin = "1"))
+	int32 SunPathCandidates = 6;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sun Seeking", meta = (ClampMin = "0"))
+	float SunFacingInterpSpeed = 5.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks")
 	TObjectPtr<UAnimMontage> CeilingBreakMontage;
 

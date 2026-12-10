@@ -6,6 +6,7 @@
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Features/SolarBoss/Components/SolarBossBrainComponent.h"
 #include "Features/SolarBoss/Data/SolarBossConfigDataAsset.h"
+#include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 
 UBTTask_SolarBossFindEvadePoint::UBTTask_SolarBossFindEvadePoint()
@@ -29,6 +30,121 @@ void UBTTask_SolarBossFindEvadePoint::InitializeFromAsset(UBehaviorTree& Asset)
 	}
 }
 
+bool UBTTask_SolarBossFindEvadePoint::TryResolveSunLocation(const USolarBossBrainComponent& Brain, APawn& Pawn, const AActor& Target,
+	UNavigationSystemV1& NavSystem, FBTSolarBossEvadeMemory& Memory, FVector& OutLocation) const
+{
+	const USolarBossConfigDataAsset* Config = Brain.Config;
+	const UWorld* World = Pawn.GetWorld();
+	const double Now = World->GetTimeSeconds();
+	const FVector BossLocation = Pawn.GetNavAgentLocation();
+	const bool bThreatened = FVector::Dist2D(BossLocation, Target.GetActorLocation()) < Config->EvadeMinSafeDistance;
+	const bool bInSun = Brain.IsLocationSunlit(BossLocation);
+
+	if (Memory.bRelocating)
+	{
+		const bool bReachedDestination = FVector::Dist2D(BossLocation, Memory.Destination) <= 300.f;
+		const bool bStoppedInSun = bInSun && Now > Memory.RelocateStartTime + 1.0 && Pawn.GetVelocity().Size2D() < 10.f;
+		if (bReachedDestination || bStoppedInSun)
+		{
+			Memory.bRelocating = false;
+		}
+		else if ((!bThreatened || Now < Memory.NextSunSearchTime) && Brain.IsLocationSunlit(Memory.Destination))
+		{
+			OutLocation = Memory.Destination;
+			return true;
+		}
+	}
+
+	if (!Memory.bRelocating && bInSun && !bThreatened)
+	{
+		if (Memory.HoldUntil <= 0.0)
+		{
+			Memory.HoldUntil = Now + Brain.GetSunPatchHoldTime();
+		}
+
+		if (Now < Memory.HoldUntil)
+		{
+			const FRotator CurrentRotation = Pawn.GetActorRotation();
+			const FRotator LookAtRotation = (Target.GetActorLocation() - Pawn.GetActorLocation()).Rotation();
+			const FRotator NewRotation = FMath::RInterpTo(CurrentRotation, LookAtRotation, World->GetDeltaSeconds(), Config->SunFacingInterpSpeed);
+			Pawn.SetActorRotation(FRotator(CurrentRotation.Pitch, NewRotation.Yaw, CurrentRotation.Roll));
+
+			OutLocation = BossLocation;
+			return true;
+		}
+	}
+
+	if (Now < Memory.NextSunSearchTime) return false;
+	Memory.NextSunSearchTime = Now + Config->EvadeRepathInterval;
+
+	FVector Point;
+	if (!TryFindSunlitPoint(Brain, Pawn, Target, bInSun, NavSystem, Point))
+	{
+		if (!bInSun || bThreatened) return false;
+
+		Memory.HoldUntil = Now + Brain.GetSunPatchHoldTime();
+		OutLocation = BossLocation;
+		return true;
+	}
+
+	Memory.bRelocating = true;
+	Memory.RelocateStartTime = Now;
+	Memory.Destination = Point;
+	Memory.HoldUntil = 0.0;
+	OutLocation = Point;
+	return true;
+}
+
+bool UBTTask_SolarBossFindEvadePoint::TryFindSunlitPoint(const USolarBossBrainComponent& Brain, APawn& Pawn, const AActor& Target,
+	const bool bInSun, UNavigationSystemV1& NavSystem, FVector& OutPoint) const
+{
+	const USolarBossConfigDataAsset* Config = Brain.Config;
+	const FVector ArenaOrigin = Brain.GetArenaOrigin();
+	const FVector BossLocation = Pawn.GetNavAgentLocation();
+	const FVector TargetLocation = Target.GetActorLocation();
+	const float Spacing = Config->SunGridSpacing;
+	const int32 HalfCells = FMath::CeilToInt(Config->ArenaRadius / Spacing);
+
+	TArray<TPair<float, FVector>> Candidates;
+
+	for (int32 X = -HalfCells; X <= HalfCells; ++X)
+	{
+		for (int32 Y = -HalfCells; Y <= HalfCells; ++Y)
+		{
+			const FVector Cell = ArenaOrigin + FVector(X * Spacing, Y * Spacing, 0.f);
+			if (FVector::Dist2D(Cell, ArenaOrigin) > Config->ArenaRadius) continue;
+
+			FNavLocation Projected;
+			if (!NavSystem.ProjectPointToNavigation(Cell, Projected, FVector(Spacing, Spacing, 600.f))) continue;
+			if (bInSun && FVector::Dist2D(Projected.Location, BossLocation) < Config->SunPatchMinHopDistance) continue;
+			if (!Brain.IsLocationSunlit(Projected.Location)) continue;
+
+			const float DistanceToTarget = FVector::Dist2D(Projected.Location, TargetLocation);
+			const float Score = DistanceToTarget < Config->EvadeMinSafeDistance
+				? DistanceToTarget - 100000.f
+				: -FMath::Abs(DistanceToTarget - Config->EvadePreferredDistance) - 0.35f * FVector::Dist2D(Projected.Location, BossLocation);
+
+			Candidates.Add(TPair<float, FVector>(Score, Projected.Location));
+		}
+	}
+
+	Candidates.Sort([](const TPair<float, FVector>& A, const TPair<float, FVector>& B) { return A.Key > B.Key; });
+
+	const int32 PathChecks = FMath::Min(Candidates.Num(), Config->SunPathCandidates);
+	for (int32 Index = 0; Index < PathChecks; ++Index)
+	{
+		const UNavigationPath* Path = UNavigationSystemV1::FindPathToLocationSynchronously(Pawn.GetWorld(), Pawn.GetActorLocation(),
+			Candidates[Index].Value, &Pawn);
+		if (Path && Path->IsValid() && !Path->IsPartial())
+		{
+			OutPoint = Candidates[Index].Value;
+			return true;
+		}
+	}
+
+	return false;
+}
+
 EBTNodeResult::Type UBTTask_SolarBossFindEvadePoint::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
 	FBTSolarBossEvadeMemory* Memory = CastInstanceNodeMemory<FBTSolarBossEvadeMemory>(NodeMemory);
@@ -38,6 +154,16 @@ EBTNodeResult::Type UBTTask_SolarBossFindEvadePoint::ExecuteTask(UBehaviorTreeCo
 	const AActor* Target = Blackboard ? Cast<AActor>(Blackboard->GetValueAsObject(TargetActorKey.SelectedKeyName)) : nullptr;
 	UNavigationSystemV1* NavSystem = Pawn ? FNavigationSystem::GetCurrent<UNavigationSystemV1>(Pawn->GetWorld()) : nullptr;
 	if (!Brain || !Brain->IsReady() || !Target || !NavSystem) return EBTNodeResult::Failed;
+
+	if (Brain->IsSunSeekingActive())
+	{
+		FVector SunLocation;
+		if (TryResolveSunLocation(*Brain, *Pawn, *Target, *NavSystem, *Memory, SunLocation))
+		{
+			Blackboard->SetValueAsVector(OutLocationKey.SelectedKeyName, SunLocation);
+			return EBTNodeResult::Succeeded;
+		}
+	}
 
 	const double Now = Pawn->GetWorld()->GetTimeSeconds();
 	if (Now < Memory->NextRepathTime && Blackboard->IsVectorValueSet(OutLocationKey.SelectedKeyName)) return EBTNodeResult::Succeeded;
