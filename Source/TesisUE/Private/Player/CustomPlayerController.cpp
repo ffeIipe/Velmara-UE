@@ -714,7 +714,7 @@ bool ACustomPlayerController::CanPossessActor(const AActor* Candidate) const
 
     if (const AEntity* CandidateEntity = Cast<AEntity>(Candidate))
     {
-        if (IsEntityDead(CandidateEntity) || CandidateEntity->IsPlayerControlled()) return false;
+        if (!CandidateEntity->bCanBePossessed || IsEntityDead(CandidateEntity) || CandidateEntity->IsPlayerControlled()) return false;
     }
 
     const AActor* BodyActor = OriginalBody ? static_cast<const AActor*>(OriginalBody) : static_cast<const AActor*>(GetPawn());

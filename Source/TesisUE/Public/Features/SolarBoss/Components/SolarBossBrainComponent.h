@@ -73,6 +73,8 @@ public:
 	bool NeedsDefensiveDodge() const { return bWantsDefensiveDodge; }
 	bool NeedsEmergencySummon() const { return bNeedsEmergencySummon; }
 	bool IsReactiveDodgeReady() const;
+	bool HasPendingCounterAttack() const;
+	void ConsumeCounterAttack();
 	FVector GetArenaOrigin() const { return ArenaOrigin; }
 	FVector GetSunDirection() const;
 	bool IsLocationSunlit(const FVector& Location) const;
@@ -121,6 +123,11 @@ private:
 	void UpdateModeFromMinions();
 	void RefreshSuperArmor();
 	void ExpireSuperArmor();
+	void ExpireComboArmor();
+	void ClearComboArmor();
+	int32 GetHitsToBreakCombo() const;
+	float GetDefensiveDodgeCooldown() const;
+	float GetCounterAdjustedWeight(const FSolarBossAttackConfig& Attack, bool bCounter) const;
 	void UpdateHealthBar() const;
 	void HideHealthBar();
 	void PruneMinions();
@@ -156,12 +163,14 @@ private:
 	FGameplayTagContainer BlockedHitReactTags;
 	TWeakObjectPtr<AActor> PendingHitAttacker;
 	FTimerHandle SuperArmorTimer;
+	FTimerHandle ComboArmorTimer;
 	FGameplayAbilitySpecHandle ReturnHomeBlinkHandle;
 	TMap<TWeakObjectPtr<UPrimitiveComponent>, TEnumAsByte<ECollisionResponse>> SavedEnemyTraceResponses;
 
 	float PendingHitLoss = 0.f;
 	double NextDefensiveDodgeTime = 0.0;
 	double NextReactiveDodgeTime = 0.0;
+	double CounterAttackUntil = 0.0;
 	double NextEmergencySummonTime = 0.0;
 	double StarvationStartTime = -1.0;
 
@@ -183,6 +192,7 @@ private:
 	bool bHitScheduled = false;
 	bool bManualSuperArmor = false;
 	bool bTimedSuperArmor = false;
+	bool bComboArmor = false;
 	bool bAddedDodgeTag = false;
 	bool bInvulnerable = false;
 };

@@ -76,6 +76,12 @@ struct FSolarBossCycleConfig
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle", meta = (ClampMin = "0"))
 	float SunPatchHoldTime = 6.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle", meta = (ClampMin = "0"))
+	int32 HitsToBreakComboOverride = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cycle", meta = (ClampMin = "0"))
+	float DefensiveDodgeCooldownOverride = 0.f;
 };
 
 USTRUCT(BlueprintType)
@@ -115,6 +121,9 @@ struct FSolarBossAttackConfig
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Selection", meta = (ClampMin = "0"))
 	int32 MinCycleIndex = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Selection")
+	bool bFavoredForCounter = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Damage", meta = (ClampMin = "0"))
 	float BaseDamage = 14.f;

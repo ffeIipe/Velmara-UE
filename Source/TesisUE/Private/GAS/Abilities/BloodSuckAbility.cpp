@@ -181,7 +181,7 @@ AEntity* UBloodSuckAbility::FindVictim(const AEntity* Self) const
 	for (AActor* Hit : Hits)
 	{
 		AEntity* Candidate = Cast<AEntity>(Hit);
-		if (!Candidate || !BloodSuck::HasHealth(Candidate) || !Self->IsHostile(Candidate)) continue;
+		if (!Candidate || !Candidate->bCanBeBloodSucked || !BloodSuck::HasHealth(Candidate) || !Self->IsHostile(Candidate)) continue;
 
 		const float DistSq = FVector::DistSquared2D(Candidate->GetActorLocation(), Self->GetActorLocation());
 		if (DistSq < BestDistSq)

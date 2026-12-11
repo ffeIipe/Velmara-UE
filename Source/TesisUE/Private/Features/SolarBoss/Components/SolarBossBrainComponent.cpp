@@ -106,6 +106,8 @@ void USolarBossBrainComponent::InitializeBrain()
 	}
 
 	OwnerEntity->bKnockbackResistant = false;
+	OwnerEntity->bCanBePossessed = false;
+	OwnerEntity->bCanBeBloodSucked = false;
 	ArenaOrigin = OwnerEntity->GetActorLocation();
 	ZoneWorldCenters.Reset();
 	ZoneRadii.Reset();
@@ -357,16 +359,58 @@ void USolarBossBrainComponent::ProcessPendingHit()
 	}
 
 	const double Now = GetWorld()->GetTimeSeconds();
-	if (Mode != ESolarBossMode::BullyMelee || Now < NextDefensiveDodgeTime) return;
+	const bool bCountsHits = Mode == ESolarBossMode::BullyMelee || Mode == ESolarBossMode::EvadeWithMinions;
+	if (!bCountsHits || Now < NextDefensiveDodgeTime) return;
 
 	RecentHitTimes.Add(Now);
 	RecentHitTimes.RemoveAll([this, Now](const double Time) { return Now - Time > Config->ConsecutiveHitWindow; });
 
-	if (RecentHitTimes.Num() >= Config->ConsecutiveHitsForDefensiveDodge)
+	if (Config->MaxHitReactsPerCombo > 0 && RecentHitTimes.Num() >= Config->MaxHitReactsPerCombo)
+	{
+		bComboArmor = true;
+		GetWorld()->GetTimerManager().SetTimer(ComboArmorTimer, this, &USolarBossBrainComponent::ExpireComboArmor, Config->ConsecutiveHitWindow, false);
+		RefreshSuperArmor();
+	}
+
+	if (RecentHitTimes.Num() >= GetHitsToBreakCombo())
 	{
 		bWantsDefensiveDodge = true;
 		RecentHitTimes.Reset();
 	}
+}
+
+int32 USolarBossBrainComponent::GetHitsToBreakCombo() const
+{
+	const int32 Override = Config->Cycles.IsValidIndex(CompletedCycles - 1) ? Config->Cycles[CompletedCycles - 1].HitsToBreakComboOverride : 0;
+	return Override > 0 ? Override : Config->ConsecutiveHitsForDefensiveDodge;
+}
+
+float USolarBossBrainComponent::GetDefensiveDodgeCooldown() const
+{
+	const float Override = Config->Cycles.IsValidIndex(CompletedCycles - 1) ? Config->Cycles[CompletedCycles - 1].DefensiveDodgeCooldownOverride : 0.f;
+	return Override > 0.f ? Override : Config->DefensiveDodgeCooldown;
+}
+
+void USolarBossBrainComponent::ExpireComboArmor()
+{
+	bComboArmor = false;
+	RefreshSuperArmor();
+}
+
+void USolarBossBrainComponent::ClearComboArmor()
+{
+	bComboArmor = false;
+	GetWorld()->GetTimerManager().ClearTimer(ComboArmorTimer);
+}
+
+bool USolarBossBrainComponent::HasPendingCounterAttack() const
+{
+	return IsReady() && GetWorld()->GetTimeSeconds() < CounterAttackUntil;
+}
+
+void USolarBossBrainComponent::ConsumeCounterAttack()
+{
+	CounterAttackUntil = 0.0;
 }
 
 void USolarBossBrainComponent::SetMode(const ESolarBossMode NewMode)
@@ -374,10 +418,11 @@ void USolarBossBrainComponent::SetMode(const ESolarBossMode NewMode)
 	const ESolarBossMode OldMode = Mode;
 	Mode = NewMode;
 
-	if (Mode != ESolarBossMode::BullyMelee)
+	if (Mode != ESolarBossMode::BullyMelee && Mode != ESolarBossMode::EvadeWithMinions)
 	{
 		bWantsDefensiveDodge = false;
 		RecentHitTimes.Reset();
+		ClearComboArmor();
 	}
 
 	ApplyWalkSpeed();
@@ -544,7 +589,7 @@ void USolarBossBrainComponent::RefreshSuperArmor()
 		|| (PendingCycles.Num() > 0 && Config->bTriggerCycleEscapeImmediately));
 	const bool bHitReactDisabled = !bDead && !Config->bAllowHitReactInBullyMode
 		&& (Mode == ESolarBossMode::Inactive || Mode == ESolarBossMode::BullyMelee);
-	const bool bBlockHitReact = bArmor || bHitReactDisabled;
+	const bool bBlockHitReact = bArmor || bHitReactDisabled || (!bDead && bComboArmor);
 
 	OwnerEntity->bKnockbackResistant = bBlockHitReact;
 
@@ -615,12 +660,17 @@ void USolarBossBrainComponent::NotifyDodge(const ESolarBossDodgeMode DodgeMode)
 	const double Now = GetWorld()->GetTimeSeconds();
 	if (DodgeMode == ESolarBossDodgeMode::DefensiveAntiStunlock)
 	{
-		NextDefensiveDodgeTime = Now + Config->DefensiveDodgeCooldown;
+		NextDefensiveDodgeTime = Now + GetDefensiveDodgeCooldown();
+		CounterAttackUntil = Now + Config->CounterAttackWindow;
 	}
 	else if (DodgeMode == ESolarBossDodgeMode::ReactiveEvade)
 	{
 		NextReactiveDodgeTime = Now + Config->EvadeReactiveDodgeCooldown;
+		CounterAttackUntil = Now + Config->CounterAttackWindow;
 	}
+
+	ClearComboArmor();
+	RefreshSuperArmor();
 }
 
 bool USolarBossBrainComponent::CanActInWorld() const
@@ -1067,11 +1117,17 @@ void USolarBossBrainComponent::ApplyShockwave() const
 		MakeDamageParams(Config->ShockwaveDamage, FGameplayTag::RequestGameplayTag(FName("Damage.Impact"), false)), false);
 }
 
+float USolarBossBrainComponent::GetCounterAdjustedWeight(const FSolarBossAttackConfig& Attack, const bool bCounter) const
+{
+	return bCounter && Attack.bFavoredForCounter ? Attack.Weight * Config->CounterFavoredWeightMultiplier : Attack.Weight;
+}
+
 int32 USolarBossBrainComponent::SelectMeleeAttack(const AActor* Target) const
 {
 	if (!IsReady() || !Target) return INDEX_NONE;
 
 	const double Now = GetWorld()->GetTimeSeconds();
+	const bool bCounter = HasPendingCounterAttack();
 	const FVector ToTarget = Target->GetActorLocation() - GetOwner()->GetActorLocation();
 	const float Distance = ToTarget.Size2D();
 	const float Cos = FVector::DotProduct(GetOwner()->GetActorForwardVector().GetSafeNormal2D(), ToTarget.GetSafeNormal2D());
@@ -1086,10 +1142,10 @@ int32 USolarBossBrainComponent::SelectMeleeAttack(const AActor* Target) const
 
 		if (Attack.Weight <= 0.f || CompletedCycles < Attack.MinCycleIndex) continue;
 		if (Distance < Attack.MinDistance || Distance > Attack.MaxDistance || Angle > Attack.MaxAngle) continue;
-		if (AttackReadyTimes.IsValidIndex(Index) && Now < AttackReadyTimes[Index]) continue;
+		if (!bCounter && AttackReadyTimes.IsValidIndex(Index) && Now < AttackReadyTimes[Index]) continue;
 
 		Candidates.Add(Index);
-		TotalWeight += Attack.Weight;
+		TotalWeight += GetCounterAdjustedWeight(Attack, bCounter);
 	}
 
 	if (Candidates.Num() == 0) return INDEX_NONE;
@@ -1097,7 +1153,7 @@ int32 USolarBossBrainComponent::SelectMeleeAttack(const AActor* Target) const
 	float Pick = FMath::FRandRange(0.f, TotalWeight);
 	for (const int32 Index : Candidates)
 	{
-		Pick -= Config->MeleeAttacks[Index].Weight;
+		Pick -= GetCounterAdjustedWeight(Config->MeleeAttacks[Index], bCounter);
 		if (Pick <= 0.f) return Index;
 	}
 
@@ -1142,6 +1198,8 @@ void USolarBossBrainComponent::HandleDeath()
 	bNeedsEmergencySummon = false;
 	bManualSuperArmor = false;
 	bTimedSuperArmor = false;
+	CounterAttackUntil = 0.0;
+	bComboArmor = false;
 
 	SetMode(ESolarBossMode::Dead);
 	SignalEncounterListeners(false);

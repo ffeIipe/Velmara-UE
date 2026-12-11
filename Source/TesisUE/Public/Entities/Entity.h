@@ -244,6 +244,12 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Combat")
 	bool bKnockbackResistant = false;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Combat")
+	bool bCanBePossessed = true;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Combat")
+	bool bCanBeBloodSucked = true;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Overlay")
 	TObjectPtr<UWeaponData> InnateWeaponOverlay;
 

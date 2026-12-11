@@ -65,6 +65,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HitReact & Anti-Stunlock", meta = (ClampMin = "0"))
 	float DefensiveDodgeCooldown = 6.5f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HitReact & Anti-Stunlock", meta = (ClampMin = "0"))
+	int32 MaxHitReactsPerCombo = 2;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HitReact & Anti-Stunlock", meta = (ClampMin = "0"))
+	float CounterAttackWindow = 2.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HitReact & Anti-Stunlock", meta = (ClampMin = "1"))
+	float CounterFavoredWeightMultiplier = 3.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HitReact & Anti-Stunlock")
 	bool bTriggerCycleEscapeImmediately = true;
 

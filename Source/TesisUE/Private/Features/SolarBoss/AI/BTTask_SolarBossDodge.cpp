@@ -110,6 +110,8 @@ FVector UBTTask_SolarBossDodge::FindDestination(APawn* Pawn, const AActor* Targe
 		break;
 	default:
 		Directions.Add(Away);
+		Directions.Add(FMath::RandBool() ? -Right : Right);
+		Directions.Add(Directions.Last() == Right ? -Right : Right);
 		break;
 	}
 
@@ -128,6 +130,8 @@ FVector UBTTask_SolarBossDodge::FindDestination(APawn* Pawn, const AActor* Targe
 
 		FNavLocation Projected;
 		if (!NavSystem->ProjectPointToNavigation(bBlocked ? HitLocation : End, Projected, FVector(100.f, 100.f, 250.f))) continue;
+
+		if (Direction == ESolarBossDodgeDirection::AwayFromTarget && !bBlocked) return Projected.Location;
 
 		const float FromTarget = FVector::Dist2D(Projected.Location, Reference);
 		if (FromTarget > BestDistance)

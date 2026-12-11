@@ -70,7 +70,13 @@ bool UBTTask_SolarBossMeleeAttack::StartAttack(UBehaviorTreeComponent& OwnerComp
 		Character->SetActorRotation(ToTarget.Rotation());
 	}
 
-	if (Attack.bGrantSuperArmorDuringAttack)
+	const bool bCounterAttack = Brain->HasPendingCounterAttack();
+	if (bCounterAttack)
+	{
+		Brain->ConsumeCounterAttack();
+	}
+
+	if (Attack.bGrantSuperArmorDuringAttack || bCounterAttack)
 	{
 		Memory.bArmorGranted = true;
 		Brain->SetTemporarySuperArmor(true);

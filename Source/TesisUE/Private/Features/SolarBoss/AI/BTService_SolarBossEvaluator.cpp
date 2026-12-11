@@ -42,7 +42,7 @@ void UBTService_SolarBossEvaluator::TickNode(UBehaviorTreeComponent& OwnerComp, 
 
 	Brain->EvaluateState(Target);
 
-	const bool bCounterattack = Brain->ShouldCounterattackInSun(Target);
+	const bool bCounterattack = Brain->ShouldCounterattackInSun(Target) || Brain->HasPendingCounterAttack();
 	const bool bPanic = !bCounterattack && Brain->GetMode() == ESolarBossMode::EvadeWithMinions
 		&& Distance <= Brain->Config->EvadePanicDodgeRadius && Brain->IsReactiveDodgeReady();
 	const ESolarBossMode EffectiveMode = bCounterattack ? ESolarBossMode::BullyMelee : Brain->GetMode();
