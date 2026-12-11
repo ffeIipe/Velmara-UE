@@ -10,6 +10,8 @@ struct FBTSolarBossBreakMemory
 	FSolarBossActionPlayback Playback;
 	bool bSummonPhase = false;
 	bool bEventFired = false;
+	bool bReturnPhase = false;
+	double ReturnDeadline = 0.0;
 };
 
 UCLASS()

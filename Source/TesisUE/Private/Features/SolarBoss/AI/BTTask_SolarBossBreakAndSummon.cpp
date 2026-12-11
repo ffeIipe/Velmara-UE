@@ -43,6 +43,7 @@ EBTNodeResult::Type UBTTask_SolarBossBreakAndSummon::ExecuteTask(UBehaviorTreeCo
 	if (!Brain || !Brain->BeginCycleBreak()) return EBTNodeResult::Failed;
 
 	Controller->StopMovement();
+	Brain->SetInvulnerable(true);
 	Memory->Playback.Start(Character, Brain->Config->CeilingBreakMontage, Brain->Config->CeilingBreakPlayRate,
 		Brain->Config->CeilingBreakFallbackDuration);
 
@@ -61,6 +62,19 @@ void UBTTask_SolarBossBreakAndSummon::TickTask(UBehaviorTreeComponent& OwnerComp
 	}
 
 	const USolarBossConfigDataAsset* Config = Brain->Config;
+
+	if (Memory->bReturnPhase)
+	{
+		if (Brain->IsReturningHome() && OwnerComp.GetWorld()->GetTimeSeconds() < Memory->ReturnDeadline) return;
+
+		Brain->SetInvulnerable(false);
+		Memory->bReturnPhase = false;
+		Memory->bSummonPhase = true;
+		Memory->bEventFired = false;
+		Memory->Playback.Start(Character, Config->SummonMontage, Config->SummonPlayRate, Config->SummonFallbackDuration);
+		return;
+	}
+
 	const bool bRunning = Memory->Playback.Advance(Character, DeltaSeconds);
 	const float EventTime = Memory->bSummonPhase ? Config->SummonEventTime : Config->CeilingBreakEventTime;
 
@@ -81,9 +95,9 @@ void UBTTask_SolarBossBreakAndSummon::TickTask(UBehaviorTreeComponent& OwnerComp
 
 	if (!Memory->bSummonPhase)
 	{
-		Memory->bSummonPhase = true;
-		Memory->bEventFired = false;
-		Memory->Playback.Start(Character, Config->SummonMontage, Config->SummonPlayRate, Config->SummonFallbackDuration);
+		Memory->bReturnPhase = true;
+		Memory->ReturnDeadline = OwnerComp.GetWorld()->GetTimeSeconds() + Config->ReturnHomeTimeout;
+		Brain->StartReturnHome(GetTarget(OwnerComp));
 		return;
 	}
 
@@ -106,6 +120,7 @@ void UBTTask_SolarBossBreakAndSummon::OnTaskFinished(UBehaviorTreeComponent& Own
 		if (Brain && Brain->IsReady())
 		{
 			Memory->Playback.Stop(Character);
+			Brain->SetInvulnerable(false);
 			Brain->ExecuteCeilingBreak(GetTarget(OwnerComp));
 			Brain->SummonCycleMinions(GetTarget(OwnerComp));
 			Brain->CompleteCycleBreak();

@@ -38,6 +38,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Blink", meta = (ClampMin = "0"))
 	float VanishDuration = 0.6f;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Blink")
+	bool bBlinkToEventLocation = false;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Blink|Player", meta = (ClampMin = "100"))
 	float PlayerBlinkRange = 1200.f;
 

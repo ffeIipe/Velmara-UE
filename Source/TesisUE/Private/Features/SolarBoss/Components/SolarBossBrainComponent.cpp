@@ -1,4 +1,5 @@
 #include "Features/SolarBoss/Components/SolarBossBrainComponent.h"
+#include "Features/SolarBoss/Components/SolarBossSpawnZoneComponent.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
@@ -10,6 +11,8 @@
 #include "NiagaraSystem.h"
 #include "TimerManager.h"
 #include "Abilities/GameplayAbility.h"
+#include "Abilities/GameplayAbilityTargetTypes.h"
+#include "Components/PrimitiveComponent.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Blueprint/UserWidget.h"
@@ -43,6 +46,14 @@ namespace SolarBossBrain
 USolarBossBrainComponent::USolarBossBrainComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
+}
+
+bool USolarBossBrainComponent::CanApplyGameplayEffect(const FActiveGameplayEffectsContainer& Container, const FGameplayEffectSpec& Spec) const
+{
+	if (!bInvulnerable) return true;
+
+	const AActor* Owner = GetOwner();
+	return Spec.GetContext().GetInstigator() == Owner || Spec.GetContext().GetEffectCauser() == Owner;
 }
 
 bool USolarBossBrainComponent::IsActorAlive(const AActor* Actor)
@@ -87,9 +98,24 @@ void USolarBossBrainComponent::InitializeBrain()
 	ASC->OnGameplayEffectAppliedDelegateToSelf.AddUObject(this, &USolarBossBrainComponent::HandleEffectApplied);
 	ASC->GetGameplayAttributeValueChangeDelegate(UVelmaraAttributeSet::GetHealthAttribute())
 		.AddUObject(this, &USolarBossBrainComponent::HandleHealthChanged);
+	ASC->GameplayEffectApplicationQueries.Add(FGameplayEffectApplicationQuery::CreateUObject(this, &USolarBossBrainComponent::CanApplyGameplayEffect));
+
+	if (Config->ReturnHomeBlinkAbility)
+	{
+		ReturnHomeBlinkHandle = ASC->GiveAbility(FGameplayAbilitySpec(Config->ReturnHomeBlinkAbility, 1, INDEX_NONE, OwnerEntity));
+	}
 
 	OwnerEntity->bKnockbackResistant = false;
 	ArenaOrigin = OwnerEntity->GetActorLocation();
+	ZoneWorldCenters.Reset();
+	ZoneRadii.Reset();
+	TArray<USolarBossSpawnZoneComponent*> ZoneComponents;
+	OwnerEntity->GetComponents(ZoneComponents);
+	for (const USolarBossSpawnZoneComponent* Zone : ZoneComponents)
+	{
+		ZoneWorldCenters.Add(Zone->GetComponentLocation());
+		ZoneRadii.Add(Zone->GetScaledSphereRadius());
+	}
 
 	if (!SunLight)
 	{
@@ -160,6 +186,7 @@ void USolarBossBrainComponent::TickComponent(const float DeltaTime, const ELevel
 void USolarBossBrainComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	bInitialized = false;
+	SetInvulnerable(false);
 
 	if (UAbilitySystemComponent* ASC = OwnerEntity ? OwnerEntity->GetAbilitySystemComponent() : nullptr)
 	{
@@ -700,6 +727,67 @@ void USolarBossBrainComponent::SummonEmergencyMinions(AActor* Target)
 	SummonMinions(Target, Missing);
 }
 
+void USolarBossBrainComponent::SetInvulnerable(const bool bNewInvulnerable)
+{
+	if (bInvulnerable == bNewInvulnerable) return;
+
+	bInvulnerable = bNewInvulnerable;
+
+	if (bInvulnerable)
+	{
+		TInlineComponentArray<UPrimitiveComponent*> Primitives(GetOwner());
+		for (UPrimitiveComponent* Primitive : Primitives)
+		{
+			SavedEnemyTraceResponses.Add(Primitive, Primitive->GetCollisionResponseToChannel(ECC_GameTraceChannel3));
+			Primitive->SetCollisionResponseToChannel(ECC_GameTraceChannel3, ECR_Ignore);
+		}
+		return;
+	}
+
+	for (const TPair<TWeakObjectPtr<UPrimitiveComponent>, TEnumAsByte<ECollisionResponse>>& Saved : SavedEnemyTraceResponses)
+	{
+		if (UPrimitiveComponent* Primitive = Saved.Key.Get())
+		{
+			Primitive->SetCollisionResponseToChannel(ECC_GameTraceChannel3, Saved.Value);
+		}
+	}
+	SavedEnemyTraceResponses.Reset();
+}
+
+bool USolarBossBrainComponent::StartReturnHome(AActor* Target)
+{
+	UAbilitySystemComponent* ASC = OwnerEntity ? OwnerEntity->GetAbilitySystemComponent() : nullptr;
+	if (!ASC) return false;
+
+	if (ReturnHomeBlinkHandle.IsValid())
+	{
+		FGameplayAbilityTargetData_LocationInfo* LocationData = new FGameplayAbilityTargetData_LocationInfo();
+		LocationData->SourceLocation.LocationType = EGameplayAbilityTargetingLocationType::LiteralTransform;
+		LocationData->SourceLocation.LiteralTransform = FTransform(ArenaOrigin);
+		LocationData->TargetLocation.LocationType = EGameplayAbilityTargetingLocationType::LiteralTransform;
+		LocationData->TargetLocation.LiteralTransform = FTransform(ArenaOrigin);
+
+		FGameplayEventData Payload;
+		Payload.Instigator = GetOwner();
+		Payload.Target = Target;
+		Payload.TargetData.Add(LocationData);
+
+		if (ASC->TriggerAbilityFromGameplayEvent(ReturnHomeBlinkHandle, ASC->AbilityActorInfo.Get(), FGameplayTag(), &Payload, *ASC)) return true;
+	}
+
+	AActor* Owner = GetOwner();
+	const float Yaw = Target ? (Target->GetActorLocation() - ArenaOrigin).Rotation().Yaw : Owner->GetActorRotation().Yaw;
+	Owner->TeleportTo(ArenaOrigin, FRotator(0.f, Yaw, 0.f));
+	return false;
+}
+
+bool USolarBossBrainComponent::IsReturningHome() const
+{
+	const UAbilitySystemComponent* ASC = OwnerEntity ? OwnerEntity->GetAbilitySystemComponent() : nullptr;
+	const FGameplayAbilitySpec* Spec = ASC && ReturnHomeBlinkHandle.IsValid() ? ASC->FindAbilitySpecFromHandle(ReturnHomeBlinkHandle) : nullptr;
+	return Spec && Spec->IsActive();
+}
+
 const FSolarBossCycleConfig* USolarBossBrainComponent::GetCurrentCycle() const
 {
 	const int32 Index = ActiveCycleIndex != INDEX_NONE ? ActiveCycleIndex : CompletedCycles - 1;
@@ -729,11 +817,23 @@ void USolarBossBrainComponent::SummonMinions(AActor* Target, const int32 Count)
 	const TWeakObjectPtr<AActor> WeakTarget = Target;
 	TArray<FVector> UsedLocations;
 	int32 Scheduled = 0;
+	TArray<int32> ZoneBag;
 
 	for (int32 Index = 0; Index < ToSpawn; ++Index)
 	{
 		FVector Location;
-		if (!FindSpawnLocation(UsedLocations, Location)) continue;
+		if (ZoneBag.Num() == 0)
+		{
+			for (int32 ZoneIndex = 0; ZoneIndex < ZoneWorldCenters.Num(); ++ZoneIndex) ZoneBag.Add(ZoneIndex);
+		}
+		int32 ZoneIndex = INDEX_NONE;
+		if (ZoneBag.Num() > 0)
+		{
+			const int32 BagSlot = FMath::RandRange(0, ZoneBag.Num() - 1);
+			ZoneIndex = ZoneBag[BagSlot];
+			ZoneBag.RemoveAtSwap(BagSlot);
+		}
+		if (!FindZoneSpawnLocation(ZoneIndex, UsedLocations, Location) && !FindSpawnLocation(UsedLocations, Location)) continue;
 
 		UsedLocations.Add(Location);
 
@@ -810,12 +910,18 @@ bool USolarBossBrainComponent::FindSpawnLocation(const TArray<FVector>& UsedLoca
 {
 	const FVector BossLocation = GetOwner()->GetActorLocation();
 
-	return TryFindSpawnLocation(BossLocation, Config->MinSpawnRadius, UsedLocations, OutLocation)
-		|| TryFindSpawnLocation(BossLocation, 0.f, UsedLocations, OutLocation)
-		|| TryFindSpawnLocation(ArenaOrigin, 0.f, UsedLocations, OutLocation);
+	return TryFindSpawnLocation(BossLocation, Config->MinSpawnRadius, Config->MaxSpawnRadius, UsedLocations, OutLocation)
+		|| TryFindSpawnLocation(BossLocation, 0.f, Config->MaxSpawnRadius, UsedLocations, OutLocation)
+		|| TryFindSpawnLocation(ArenaOrigin, 0.f, Config->MaxSpawnRadius, UsedLocations, OutLocation);
 }
 
-bool USolarBossBrainComponent::TryFindSpawnLocation(const FVector& Center, const float MinRadius, const TArray<FVector>& UsedLocations,
+bool USolarBossBrainComponent::FindZoneSpawnLocation(const int32 ZoneIndex, const TArray<FVector>& UsedLocations, FVector& OutLocation) const
+{
+	return ZoneWorldCenters.IsValidIndex(ZoneIndex)
+		&& TryFindSpawnLocation(ZoneWorldCenters[ZoneIndex], 0.f, ZoneRadii[ZoneIndex], UsedLocations, OutLocation);
+}
+
+bool USolarBossBrainComponent::TryFindSpawnLocation(const FVector& Center, const float MinRadius, const float MaxRadius, const TArray<FVector>& UsedLocations,
 	FVector& OutLocation) const
 {
 	UNavigationSystemV1* NavSystem = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
@@ -827,14 +933,14 @@ bool USolarBossBrainComponent::TryFindSpawnLocation(const FVector& Center, const
 		if (NavSystem)
 		{
 			FNavLocation NavLocation;
-			if (!NavSystem->GetRandomReachablePointInRadius(Center, Config->MaxSpawnRadius, NavLocation)) continue;
+			if (!NavSystem->GetRandomReachablePointInRadius(Center, MaxRadius, NavLocation)) continue;
 
 			Candidate = NavLocation.Location;
 			if (FVector::Dist2D(Candidate, Center) < MinRadius) continue;
 		}
 		else
 		{
-			const float Distance = FMath::FRandRange(MinRadius, Config->MaxSpawnRadius);
+			const float Distance = FMath::FRandRange(MinRadius, MaxRadius);
 			Candidate = Center + FRotator(0.f, FMath::FRandRange(0.f, 360.f), 0.f).Vector() * Distance;
 		}
 
@@ -1025,6 +1131,7 @@ void USolarBossBrainComponent::HandleDeath()
 	if (bDead) return;
 
 	bDead = true;
+	SetInvulnerable(false);
 	GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
 
 	PendingCycles.Reset();
@@ -1038,6 +1145,13 @@ void USolarBossBrainComponent::HandleDeath()
 
 	SetMode(ESolarBossMode::Dead);
 	SignalEncounterListeners(false);
+	for (AActor* Listener : DefeatListeners)
+	{
+		if (IsValid(Listener) && Listener->Implements<USignalReceiver>())
+		{
+			ISignalReceiver::Execute_ReceiveSignal(Listener, true, GetOwner());
+		}
+	}
 	CleanupMinions();
 
 	UpdateHealthBar();

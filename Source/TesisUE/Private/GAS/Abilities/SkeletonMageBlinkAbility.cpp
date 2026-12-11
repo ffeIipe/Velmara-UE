@@ -1,5 +1,6 @@
 #include "GAS/Abilities/SkeletonMageBlinkAbility.h"
 
+#include "Abilities/GameplayAbilityTargetTypes.h"
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
 #include "Abilities/Tasks/AbilityTask_WaitInputRelease.h"
 #include "AbilitySystemComponent.h"
@@ -49,7 +50,7 @@ bool USkeletonMageBlinkAbility::CanActivateAbility(const FGameplayAbilitySpecHan
 {
 	if (!Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags)) return false;
 
-	if (IsPlayerControlledAvatar(ActorInfo)) return true;
+	if (IsPlayerControlledAvatar(ActorInfo) || bBlinkToEventLocation) return true;
 
 	const AActor* Avatar = ActorInfo ? ActorInfo->AvatarActor.Get() : nullptr;
 	const AActor* Target = Avatar ? FindTarget(Avatar) : nullptr;
@@ -67,6 +68,24 @@ void USkeletonMageBlinkAbility::ActivateAbility(const FGameplayAbilitySpecHandle
 
 	const AActor* Avatar = GetAvatarActorFromActorInfo();
 	AActor* Target = Avatar ? FindTarget(Avatar) : nullptr;
+
+	if (bBlinkToEventLocation)
+	{
+		const FGameplayAbilityTargetData* LocationData = TriggerEventData && TriggerEventData->TargetData.Data.IsValidIndex(0)
+			? TriggerEventData->TargetData.Get(0)
+			: nullptr;
+
+		if (!LocationData || !LocationData->HasEndPoint() || !CommitAbility(Handle, ActorInfo, ActivationInfo))
+		{
+			EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+			return;
+		}
+
+		Destination = LocationData->GetEndPoint();
+		BlinkTarget = Target;
+		VanishThenReappear();
+		return;
+	}
 
 	if (!Target || !FindDestination(Avatar, Target, Destination) || !CommitAbility(Handle, ActorInfo, ActivationInfo))
 	{

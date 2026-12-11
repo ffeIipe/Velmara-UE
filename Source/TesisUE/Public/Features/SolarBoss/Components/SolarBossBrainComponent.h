@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Engine/TimerHandle.h"
+#include "GameplayAbilitySpecHandle.h"
 #include "GameplayEffectTypes.h"
 #include "Features/BossSystem/Data/BossTypes.h"
 #include "Features/SolarBoss/Data/SolarBossTypes.h"
@@ -10,8 +11,10 @@
 
 class AEntity;
 class UAbilitySystemComponent;
+class UPrimitiveComponent;
 class UPaladinBossHealthBar;
 class USolarBossConfigDataAsset;
+struct FActiveGameplayEffectsContainer;
 struct FGameplayEffectSpec;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSolarBossModeChanged, ESolarBossMode, NewMode, ESolarBossMode, OldMode);
@@ -31,6 +34,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Solar Boss")
 	TArray<TObjectPtr<AActor>> EncounterListeners;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Solar Boss")
+	TArray<TObjectPtr<AActor>> DefeatListeners;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Solar Boss|Ceiling Rocks")
 	TArray<FSolarBossCeilingRockGroup> CeilingRocksPerCycle;
@@ -86,6 +92,9 @@ public:
 	void SummonCycleMinions(AActor* Target);
 	void CompleteCycleBreak();
 	void SummonEmergencyMinions(AActor* Target);
+	void SetInvulnerable(bool bNewInvulnerable);
+	bool StartReturnHome(AActor* Target);
+	bool IsReturningHome() const;
 
 	int32 SelectMeleeAttack(const AActor* Target) const;
 	void CommitMeleeAttack(int32 AttackIndex);
@@ -102,6 +111,7 @@ private:
 	void InitializeBrain();
 	void HandleEffectApplied(UAbilitySystemComponent* Source, const FGameplayEffectSpec& Spec, FActiveGameplayEffectHandle Handle);
 	void HandleHealthChanged(const FOnAttributeChangeData& Data);
+	bool CanApplyGameplayEffect(const FActiveGameplayEffectsContainer& Container, const FGameplayEffectSpec& Spec) const;
 	void ProcessPendingHit();
 	void HandleDeath();
 	void SignalEncounterListeners(bool bActive) const;
@@ -120,7 +130,8 @@ private:
 	void SummonMinions(AActor* Target, int32 Count);
 	void SpawnMinion(TSubclassOf<AActor> MinionClass, FVector Location, TWeakObjectPtr<AActor> Target);
 	bool FindSpawnLocation(const TArray<FVector>& UsedLocations, FVector& OutLocation) const;
-	bool TryFindSpawnLocation(const FVector& Center, float MinRadius, const TArray<FVector>& UsedLocations, FVector& OutLocation) const;
+	bool FindZoneSpawnLocation(int32 ZoneIndex, const TArray<FVector>& UsedLocations, FVector& OutLocation) const;
+	bool TryFindSpawnLocation(const FVector& Center, float MinRadius, float MaxRadius, const TArray<FVector>& UsedLocations, FVector& OutLocation) const;
 	void CleanupMinions();
 	void MoveCeilingRocks(int32 CycleIndex) const;
 	void ApplyShockwave() const;
@@ -135,6 +146,8 @@ private:
 
 	ESolarBossMode Mode = ESolarBossMode::Inactive;
 	FVector ArenaOrigin = FVector::ZeroVector;
+	TArray<FVector> ZoneWorldCenters;
+	TArray<float> ZoneRadii;
 
 	TArray<TWeakObjectPtr<AActor>> Minions;
 	TArray<int32> PendingCycles;
@@ -143,6 +156,8 @@ private:
 	FGameplayTagContainer BlockedHitReactTags;
 	TWeakObjectPtr<AActor> PendingHitAttacker;
 	FTimerHandle SuperArmorTimer;
+	FGameplayAbilitySpecHandle ReturnHomeBlinkHandle;
+	TMap<TWeakObjectPtr<UPrimitiveComponent>, TEnumAsByte<ECollisionResponse>> SavedEnemyTraceResponses;
 
 	float PendingHitLoss = 0.f;
 	double NextDefensiveDodgeTime = 0.0;
@@ -169,4 +184,5 @@ private:
 	bool bManualSuperArmor = false;
 	bool bTimedSuperArmor = false;
 	bool bAddedDodgeTag = false;
+	bool bInvulnerable = false;
 };

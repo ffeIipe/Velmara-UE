@@ -6,6 +6,7 @@
 #include "SolarBossConfigDataAsset.generated.h"
 
 class UCameraShakeBase;
+class UGameplayAbility;
 class UGameplayEffect;
 class UNiagaraSystem;
 class UPaladinBossHealthBar;
@@ -165,6 +166,12 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks")
 	TObjectPtr<UNiagaraSystem> BreakEffect;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks")
+	TSubclassOf<UGameplayAbility> ReturnHomeBlinkAbility;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ceiling Rocks", meta = (ClampMin = "0.1"))
+	float ReturnHomeTimeout = 2.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Summoning")
 	TArray<TSubclassOf<AActor>> DefaultMinionClasses;
