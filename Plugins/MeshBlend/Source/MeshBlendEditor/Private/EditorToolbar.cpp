@@ -7,11 +7,69 @@
 #include "EditorUtilitySubsystem.h"
 #include "EditorUtilityWidgetBlueprint.h"
 #include "MeshBlendActivator.h"
+#include "MeshBlendBPLibrary.h"
 #include "MeshBlendEditor.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Styling/SlateStyleRegistry.h"
 
 #define LOCTEXT_NAMESPACE "FMeshBlendModule"
+
+static TArray<FAssetData> GetSelectedStaticMeshAssets()
+{
+	TArray<FAssetData> SelectedAssets;
+	GEditor->GetContentBrowserSelections(SelectedAssets);
+	SelectedAssets.RemoveAll([](const FAssetData& AssetData)
+	{
+		return !AssetData.IsInstanceOf(UStaticMesh::StaticClass());
+	});
+	return SelectedAssets;
+}
+
+static void AddBlendOptionEntry(FMenuBuilder& MenuBuilder, const FText& Label, TFunction<void(UStaticMesh*)> Apply)
+{
+	MenuBuilder.AddMenuEntry(
+		Label,
+		LOCTEXT("BlendOptionTip", "Apply to the static meshes selected in the Content Browser"),
+		FSlateIcon(),
+		FUIAction(FExecuteAction::CreateLambda([Apply]()
+		          {
+			          for (const FAssetData& AssetData : GetSelectedStaticMeshAssets())
+			          {
+				          if (UStaticMesh* Mesh = Cast<UStaticMesh>(AssetData.GetAsset()))
+				          {
+					          Apply(Mesh);
+				          }
+			          }
+		          }),
+		          FCanExecuteAction::CreateLambda([]()
+		          {
+			          return !GetSelectedStaticMeshAssets().IsEmpty();
+		          })));
+}
+
+static void AddBlendOptionSection(FMenuBuilder& MenuBuilder)
+{
+	MenuBuilder.BeginSection("MeshBlendSelectedAssets", LOCTEXT("SelectedAssetsSection", "Selected Assets"));
+
+	const TPair<FText, EAutoBlendOption> Options[] = {
+		{LOCTEXT("BlendSmall", "Small"), Small},
+		{LOCTEXT("BlendMedium", "Medium"), Medium},
+		{LOCTEXT("BlendLarge", "Large"), Large},
+		{LOCTEXT("BlendExtraLarge", "Extra Large"), Extra_Large}
+	};
+
+	for (const TPair<FText, EAutoBlendOption>& Option : Options)
+	{
+		AddBlendOptionEntry(MenuBuilder, Option.Key, [BlendOption = Option.Value](UStaticMesh* Mesh)
+		{
+			UMeshBlendBPLibrary::SetBlendUserDataOnMesh(Mesh, BlendOption);
+		});
+	}
+
+	AddBlendOptionEntry(MenuBuilder, LOCTEXT("BlendClear", "Clear"), &UMeshBlendBPLibrary::ClearBlendUserDataFromMesh);
+
+	MenuBuilder.EndSection();
+}
 
 void FEditorToolbar::Startup(FToolMenuOwner Owner)
 {
@@ -81,6 +139,8 @@ void FEditorToolbar::RegisterMenus()
 				FUIAction(FExecuteAction::CreateStatic(&FEditorToolbar::OpenReadme)),
 				NAME_None,
 				EUserInterfaceActionType::Button);
+
+			AddBlendOptionSection(MenuBuilder);
 
 			return MenuBuilder.MakeWidget();
 		}),
