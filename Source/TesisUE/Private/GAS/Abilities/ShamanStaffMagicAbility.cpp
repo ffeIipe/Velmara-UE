@@ -23,6 +23,8 @@
 #include "Player/CustomPlayerController.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
+#include "Engine/Texture2D.h"
+#include "UI/Style/VelmaraUITheme.h"
 
 namespace ShamanStaffMagic
 {
@@ -62,6 +64,9 @@ UShamanStaffMagicAbility::UShamanStaffMagicAbility()
 	ProjectileClass = ABossProjectile::StaticClass();
 	PlayerCooldown = 1.f;
 	PlayerEnergyCost = 5.f;
+
+	static ConstructorHelpers::FObjectFinder<UTexture2D> HUDIconFinder(VelmaraUIPaths::IconMenuSkills);
+	HUDIcon = HUDIconFinder.Object;
 
 	static ConstructorHelpers::FClassFinder<UGameplayEffect> DamageEffectFinder(TEXT("/Game/Blueprints/GAS/Effects/GE_Damage"));
 	if (DamageEffectFinder.Succeeded())

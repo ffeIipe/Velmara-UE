@@ -69,7 +69,7 @@ public:
     const TArray<TScriptInterface<IPickable>>& GetInventoryItems() const { return InventorySlots; }
 
     UFUNCTION(BlueprintCallable, Category = "Inventory")
-    void PerformInteract(const FVector& StartTrace, const FVector& EndTrace, float RadiusTrace);
+    void PerformInteract(AActor* Target);
     
     UFUNCTION(BlueprintCallable, Category = "Inventory|Widget")
     void ShowInventory();

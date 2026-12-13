@@ -9,6 +9,7 @@ struct FInputActionValue;
 enum class EVelmaraAbilityInputID : uint8;
 class UInputMappingContext;
 class UInputData;
+class UInputAction;
 class UUserWidget;
 class USoundMix;
 class AActor;
@@ -39,6 +40,8 @@ public:
 	
 	UPROPERTY(BlueprintReadOnly)
 	class APlayerMainHUD* PlayerMainHUD;
+
+	const UInputAction* GetAbilityInputAction(EVelmaraAbilityInputID InputId) const;
 
 	UFUNCTION(BlueprintCallable, Category = "GAS|Possession")
 	bool PerformPossession(APawn* NewPawn);

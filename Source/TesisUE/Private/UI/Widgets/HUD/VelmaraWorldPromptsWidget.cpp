@@ -25,6 +25,7 @@
 #include "Features/TotemSystem/Core/TotemChargeComponent.h"
 #include "Features/TotemSystem/Subsystems/TotemSubsystem.h"
 #include "GAS/Abilities/BloodSuckAbility.h"
+#include "GAS/VelmaraAbilityInputID.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -40,6 +41,28 @@
 
 namespace
 {
+	bool CanActivateInteractAbility(const APawn* Pawn)
+	{
+		UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(const_cast<APawn*>(Pawn));
+		if (!ASC || !ASC->AbilityActorInfo.IsValid())
+		{
+			return true;
+		}
+
+		for (const FGameplayAbilitySpec& Spec : ASC->GetActivatableAbilities())
+		{
+			if (Spec.InputID == static_cast<int32>(EVelmaraAbilityInputID::Interact) && Spec.Ability
+				&& Spec.Ability->CanActivateAbility(Spec.Handle, ASC->AbilityActorInfo.Get()))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
+namespace
+{
 	FLinearColor GetPromptAccentColor(EVelmaraWorldPromptKind Kind)
 	{
 		switch (Kind)
@@ -52,19 +75,6 @@ namespace
 		default:
 			return FVelmaraUITheme::BoneMuted(0.95f);
 		}
-	}
-
-	FSlateBrush MakePromptBoxBrush(const FLinearColor& FillColor, const FLinearColor& OutlineColor)
-	{
-		FSlateBrush Brush;
-		Brush.DrawAs = ESlateBrushDrawType::RoundedBox;
-		Brush.TintColor = FSlateColor(FillColor);
-		Brush.OutlineSettings.CornerRadii = FVector4(0.0f, 0.0f, 0.0f, 0.0f);
-		Brush.OutlineSettings.RoundingType = ESlateBrushRoundingType::FixedRadius;
-		Brush.OutlineSettings.Width = 1.0f;
-		Brush.OutlineSettings.Color = FSlateColor(OutlineColor);
-		Brush.OutlineSettings.bUseBrushTransparency = false;
-		return Brush;
 	}
 }
 
@@ -145,7 +155,7 @@ UBorder* UVelmaraWorldPromptStackWidget::BuildPromptRow(const FVelmaraWorldPromp
 
 	UBorder* OuterCard = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 	OuterCard->SetVisibility(ESlateVisibility::HitTestInvisible);
-	OuterCard->SetBrush(MakePromptBoxBrush(FVelmaraUITheme::Void(0.10f), FVelmaraUITheme::WithAlpha(Accent, 0.55f)));
+	OuterCard->SetBrush(FVelmaraUITheme::MakePromptBoxBrush(FVelmaraUITheme::Void(0.10f), FVelmaraUITheme::WithAlpha(Accent, 0.55f)));
 	OuterCard->SetPadding(FMargin(0.0f));
 
 	UOverlay* CardOverlay = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
@@ -191,7 +201,7 @@ UBorder* UVelmaraWorldPromptStackWidget::BuildPromptRow(const FVelmaraWorldPromp
 	KeycapSize->SetMinDesiredWidth(24.0f);
 	KeycapSize->SetHeightOverride(24.0f);
 	UBorder* KeycapBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
-	KeycapBorder->SetBrush(MakePromptBoxBrush(FVelmaraUITheme::Void(0.95f), FVelmaraUITheme::WithAlpha(Accent, 0.90f)));
+	KeycapBorder->SetBrush(FVelmaraUITheme::MakePromptBoxBrush(FVelmaraUITheme::Void(0.95f), FVelmaraUITheme::WithAlpha(Accent, 0.90f)));
 	KeycapBorder->SetPadding(FMargin(6.0f, 0.0f));
 	KeycapBorder->SetHorizontalAlignment(HAlign_Center);
 	KeycapBorder->SetVerticalAlignment(VAlign_Center);
@@ -339,54 +349,11 @@ void UVelmaraWorldPromptsWidget::RefreshPromptTargets(APlayerController* PC)
 
 	TMap<TWeakObjectPtr<AActor>, TArray<FVelmaraWorldPromptEntry>> TargetPrompts;
 
-	TArray<AActor*> OverlapActors;
-	const TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes = {
-		UEngineTypes::ConvertToObjectType(ECC_WorldStatic),
-		UEngineTypes::ConvertToObjectType(ECC_WorldDynamic),
-		UEngineTypes::ConvertToObjectType(ECC_Pawn),
-		UEngineTypes::ConvertToObjectType(ECC_PhysicsBody)
-	};
-	UKismetSystemLibrary::SphereOverlapActors(World, PawnLoc, InteractRange, ObjectTypes, AActor::StaticClass(), { Pawn }, OverlapActors);
+	AActor* BestInteractable = UInteractionAimLibrary::FindBestInteractable(Pawn, InteractRange);
 
-	const USpectralObjectsSubsystem* SpectralObjects = World->GetSubsystem<USpectralObjectsSubsystem>();
-	AActor* BestInteractable = nullptr;
-	float BestDistSq = TNumericLimits<float>::Max();
-
-	for (AActor* Candidate : OverlapActors)
+	if (BestInteractable && !CanActivateInteractAbility(Pawn))
 	{
-		if (!IsValid(Candidate) || Candidate->IsHidden())
-		{
-			continue;
-		}
-
-		const bool bIsInteractable = Candidate->Implements<UInteractable>();
-		bool bIsUncollectedPickup = false;
-		if (!bIsInteractable && Candidate->Implements<UPickable>())
-		{
-			const AItem* Item = Cast<AItem>(Candidate);
-			const bool bNotUsed = !Item || !Item->bWasUsed;
-			const bool bOwnedByPawn = Candidate->GetOwner() && Candidate->GetOwner()->IsA<APawn>();
-			bIsUncollectedPickup = (Candidate->GetAttachParentActor() == nullptr) && bNotUsed && !bOwnedByPawn;
-		}
-
-		if (!bIsInteractable && !bIsUncollectedPickup)
-		{
-			continue;
-		}
-		if (Candidate->Implements<USpectral>() && (!SpectralObjects || !SpectralObjects->IsActorRevealed(Candidate)))
-		{
-			continue;
-		}
-		if (!UInteractionAimLibrary::IsActorAimed(Candidate, Pawn))
-		{
-			continue;
-		}
-		const float DistSq = FVector::DistSquared(Candidate->GetActorLocation(), PawnLoc);
-		if (DistSq < BestDistSq)
-		{
-			BestDistSq = DistSq;
-			BestInteractable = Candidate;
-		}
+		BestInteractable = nullptr;
 	}
 
 	if (BestInteractable)

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "CommonInputTypeEnum.h"
 #include "GameplayEffectTypes.h"
 #include "HUD/PlayerMainWidget.h"
 #include "VelmaraGameplayHUDWidget.generated.h"
@@ -43,8 +42,6 @@ private:
 	void UpdateEnergyBar(float Energy, float MaxEnergy);
 	void UpdateBloodCounterImmediate(int32 Amount);
 	void UpdateWeaponSlotIcon(TScriptInterface<IPickable> WeaponPickable);
-	void RefreshSkillKeyHints();
-	void HandleInputMethodChanged(ECommonInputType NewInputType);
 
 	void OnHealthChanged(const FOnAttributeChangeData& Data);
 	void OnMaxHealthChanged(const FOnAttributeChangeData& Data);
@@ -90,9 +87,6 @@ private:
 	TObjectPtr<UCommonTextBlock> BloodSenseBadgeLabel;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UCommonTextBlock>> SkillHintTexts;
-
-	UPROPERTY(Transient)
 	TObjectPtr<UImage> ActiveWeaponIcon;
 
 	UPROPERTY(Transient)
@@ -112,7 +106,6 @@ private:
 	FDelegateHandle MaxShieldChangedHandle;
 	FDelegateHandle EnergyChangedHandle;
 	FDelegateHandle MaxEnergyChangedHandle;
-	FDelegateHandle InputMethodHandle;
 
 	float TargetHealthPercent = 1.0f;
 	float DisplayedDelayedHealth = 1.0f;

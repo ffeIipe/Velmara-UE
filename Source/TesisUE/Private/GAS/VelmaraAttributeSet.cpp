@@ -12,6 +12,20 @@
 #include "GAS/VelmaraGameplayTags.h"
 #include "Player/CustomPlayerController.h"
 
+namespace
+{
+	bool IsSunDamage(const FGameplayEffectSpec& EffectSpec)
+	{
+		FGameplayTagContainer AllAssetTags;
+		EffectSpec.GetAllAssetTags(AllAssetTags);
+
+		const FGameplayTag SunSetByCallerTag = FGameplayTag::RequestGameplayTag(FName("Data.Damage.Sun"), false);
+		const FGameplayTag SunDamageTypeTag = FGameplayTag::RequestGameplayTag(FName("Damage.Environmental.Sun"), false);
+		return (SunSetByCallerTag.IsValid() && EffectSpec.GetSetByCallerMagnitude(SunSetByCallerTag, false, 0.f) > 0.f) ||
+			(SunDamageTypeTag.IsValid() && AllAssetTags.HasTag(SunDamageTypeTag));
+	}
+}
+
 UVelmaraAttributeSet::UVelmaraAttributeSet()
 {
 	InitArmor(0.f);
@@ -87,14 +101,7 @@ bool UVelmaraAttributeSet::PreGameplayEffectExecute(FGameplayEffectModCallbackDa
 
 			if (PC && PC->GetOriginalBody() == Victim && PC->IsPossessing()) return false;
 
-			FGameplayTagContainer AllAssetTags;
-			Data.EffectSpec.GetAllAssetTags(AllAssetTags);
-
-			const FGameplayTag SunSetByCallerTag = FGameplayTag::RequestGameplayTag(FName("Data.Damage.Sun"), false);
-			const FGameplayTag SunDamageTypeTag = FGameplayTag::RequestGameplayTag(FName("Damage.Environmental.Sun"), false);
-			const bool bIsSunDamage =
-				(SunSetByCallerTag.IsValid() && Data.EffectSpec.GetSetByCallerMagnitude(SunSetByCallerTag, false, 0.f) > 0.f) ||
-				(SunDamageTypeTag.IsValid() && AllAssetTags.HasTag(SunDamageTypeTag));
+			const bool bIsSunDamage = IsSunDamage(Data.EffectSpec);
 
 			if (bIsSunDamage)
 			{
@@ -188,7 +195,7 @@ void UVelmaraAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCal
                 {
                     DamagedEntity->EndJuggle();
                 }
-                else
+                else if (!IsSunDamage(Data.EffectSpec))
                 {
                     DamagedEntity->OnDamageReceived();
                 }

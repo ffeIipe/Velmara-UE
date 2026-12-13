@@ -15,6 +15,8 @@
 #include "NiagaraFunctionLibrary.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Engine/Texture2D.h"
+#include "UI/Style/VelmaraUITheme.h"
 
 namespace Blink
 {
@@ -37,6 +39,9 @@ USkeletonMageBlinkAbility::USkeletonMageBlinkAbility()
 	bReplacesSharedInput = true;
 	PlayerCooldown = 2.f;
 	PlayerEnergyCost = 5.f;
+
+	static ConstructorHelpers::FObjectFinder<UTexture2D> HUDIconFinder(VelmaraUIPaths::IconStatAttackSpeed);
+	HUDIcon = HUDIconFinder.Object;
 
 	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> MarkerFinder(TEXT("/Game/VFX/ShamanCharge/NS_ShamanCharge.NS_ShamanCharge"));
 	if (MarkerFinder.Succeeded())

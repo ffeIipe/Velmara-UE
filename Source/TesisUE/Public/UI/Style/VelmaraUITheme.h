@@ -5,6 +5,7 @@
 #include "Styling/SlateBrush.h"
 
 class UTexture2D;
+struct FKey;
 class UFont;
 class UDataTable;
 class UCommonUIInputData;
@@ -105,6 +106,7 @@ namespace VelmaraUIPaths
 	inline constexpr const TCHAR* IconItemVial = TEXT("/Game/UI/Textures/Icons/T_UI_Icon_Item_Vial.T_UI_Icon_Item_Vial");
 	inline constexpr const TCHAR* IconMenuAltar = TEXT("/Game/UI/Textures/Icons/T_UI_Icon_Menu_Altar.T_UI_Icon_Menu_Altar");
 	inline constexpr const TCHAR* IconMenuLore = TEXT("/Game/UI/Textures/Icons/T_UI_Icon_Menu_Lore.T_UI_Icon_Menu_Lore");
+	inline constexpr const TCHAR* IconMenuDisplay = TEXT("/Game/UI/Textures/Icons/T_UI_Icon_Menu_Display.T_UI_Icon_Menu_Display");
 	inline constexpr const TCHAR* IconMenuSkills = TEXT("/Game/UI/Textures/Icons/T_UI_Icon_Menu_Skills.T_UI_Icon_Menu_Skills");
 	inline constexpr const TCHAR* IconWeaponLongsword = TEXT("/Game/UI/Textures/Icons/T_UI_Icon_Weapon_Longsword.T_UI_Icon_Weapon_Longsword");
 	inline constexpr const TCHAR* IconWeaponDualBlades = TEXT("/Game/UI/Textures/Icons/T_UI_Icon_Weapon_DualBlades.T_UI_Icon_Weapon_DualBlades");
@@ -181,8 +183,10 @@ struct TESISUE_API FVelmaraUITheme
 	static FSlateBrush MakeShieldBarFrameBrush(const FLinearColor& Tint);
 	static FSlateBrush MakeBossBarFrameBrush(const FLinearColor& Tint);
 	static FSlateBrush MakeSliderTrackBrush(const FLinearColor& Tint);
+	static FSlateBrush MakePromptBoxBrush(const FLinearColor& FillColor, const FLinearColor& OutlineColor);
 
 	static FText FormatLevelDisplayName(const FString& RawLevelName);
 	static FString FormatSlotRomanNumeral(int32 SlotIndex);
 	static FText FormatGroupedNumber(int32 Value);
+	static FText FormatKeyLabel(const FKey& Key);
 };

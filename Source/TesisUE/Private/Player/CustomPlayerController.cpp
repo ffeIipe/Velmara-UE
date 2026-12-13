@@ -1000,6 +1000,28 @@ ETeamAttitude::Type ACustomPlayerController::GetTeamAttitudeTowards(const AActor
     return ETeamAttitude::Hostile;
 }
 
+const UInputAction* ACustomPlayerController::GetAbilityInputAction(const EVelmaraAbilityInputID InputId) const
+{
+    if (!InputData) return nullptr;
+
+    switch (InputId)
+    {
+    case EVelmaraAbilityInputID::Attack: return InputData->Inputs.AttackAction;
+    case EVelmaraAbilityInputID::Jump: return InputData->Inputs.JumpAction;
+    case EVelmaraAbilityInputID::Dodge: return InputData->Inputs.DodgeAction;
+    case EVelmaraAbilityInputID::Crouch: return InputData->Inputs.CrouchAction;
+    case EVelmaraAbilityInputID::Interact: return InputData->Inputs.InteractAction;
+    case EVelmaraAbilityInputID::Inventory: return InputData->Inputs.InventoryAction;
+    case EVelmaraAbilityInputID::ToggleWeapon: return InputData->Inputs.ToggleWeaponAction;
+    case EVelmaraAbilityInputID::Skill1: return InputData->Inputs.InputAction_Skill1;
+    case EVelmaraAbilityInputID::Skill2: return InputData->Inputs.InputAction_Skill2;
+    case EVelmaraAbilityInputID::Skill3: return InputData->Inputs.InputAction_Skill3;
+    case EVelmaraAbilityInputID::Skill4: return InputData->Inputs.InputAction_Skill4;
+    case EVelmaraAbilityInputID::Possess: return InputData->Inputs.PossessAction;
+    default: return nullptr;
+    }
+}
+
 void ACustomPlayerController::AbilityInputTagPressed(EVelmaraAbilityInputID InputId)
 {
     if (InputId != EVelmaraAbilityInputID::Possess && GetWorldTimerManager().IsTimerActive(HostPainTimer)) return;

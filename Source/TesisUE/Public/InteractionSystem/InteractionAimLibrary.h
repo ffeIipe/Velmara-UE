@@ -17,4 +17,7 @@ public:
 	static void GetInteractionTrace(const APawn* Pawn, FVector& Start, FVector& End, float& TraceRadius);
 
 	static bool IsActorAimed(const AActor* Actor, const APawn* Pawn);
+
+	UFUNCTION(BlueprintCallable, Category = "Interaction")
+	static AActor* FindBestInteractable(const APawn* Pawn, float SearchRange = 260.0f);
 };

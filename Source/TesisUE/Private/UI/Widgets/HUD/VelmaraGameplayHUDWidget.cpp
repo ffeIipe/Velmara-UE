@@ -2,7 +2,6 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
 #include "Blueprint/WidgetTree.h"
-#include "CommonInputSubsystem.h"
 #include "CommonTextBlock.h"
 #include "Components/Border.h"
 #include "Components/HorizontalBox.h"
@@ -16,7 +15,6 @@
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "DataAssets/Items/Weapons/WeaponData.h"
-#include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "Features/BossSystem/Subsystems/SunlightExposureSubsystem.h"
 #include "Features/InventorySystem/Core/InventoryComponent.h"
@@ -29,6 +27,7 @@
 #include "Subsystems/BloodMarkSubsystem.h"
 #include "Subsystems/SpectralObjectsSubsystem.h"
 #include "UI/Style/VelmaraUITheme.h"
+#include "UI/Widgets/HUD/VelmaraAbilityBarWidget.h"
 
 UVelmaraGameplayHUDWidget::UVelmaraGameplayHUDWidget(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -322,78 +321,10 @@ void UVelmaraGameplayHUDWidget::BuildHUDTree()
 		LoadSlot->SetPadding(FMargin(54.0f, 0.0f, 0.0f, 44.0f));
 	}
 
-	const TCHAR* SkillIcons[4] = {
-		VelmaraUIPaths::IconStatSpectral,
-		VelmaraUIPaths::IconMenuSkills,
-		VelmaraUIPaths::IconStatShield,
-		VelmaraUIPaths::IconStatDamage
-	};
-
-	SkillHintTexts.Reset();
-	for (int32 SkillIdx = 0; SkillIdx < 4; ++SkillIdx)
+	UVelmaraAbilityBarWidget* AbilityBar = WidgetTree->ConstructWidget<UVelmaraAbilityBarWidget>(UVelmaraAbilityBarWidget::StaticClass(), TEXT("HUDAbilityBar"));
+	if (UHorizontalBoxSlot* BarSlot = LoadoutRow->AddChildToHorizontalBox(AbilityBar))
 	{
-		UVerticalBox* SkillCol = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-		if (UHorizontalBoxSlot* SColSlot = LoadoutRow->AddChildToHorizontalBox(SkillCol))
-		{
-			SColSlot->SetVerticalAlignment(VAlign_Bottom);
-			SColSlot->SetPadding(FMargin(0.0f, 0.0f, 14.0f, 0.0f));
-		}
-
-		USizeBox* DiamondSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-		DiamondSize->SetWidthOverride(72.0f);
-		DiamondSize->SetHeightOverride(72.0f);
-		UOverlay* DiamondOverlay = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
-		DiamondSize->SetContent(DiamondOverlay);
-
-		UImage* DiamondFill = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-		DiamondFill->SetBrush(FVelmaraUITheme::MakeImageBrush(
-			FVelmaraUITheme::LoadTexture(VelmaraUIPaths::SlotDiamondFillMask),
-			FVector2D(72.0f, 72.0f),
-			FVelmaraUITheme::Void(0.75f)));
-		if (UOverlaySlot* DFSlot = DiamondOverlay->AddChildToOverlay(DiamondFill))
-		{
-			DFSlot->SetHorizontalAlignment(HAlign_Fill);
-			DFSlot->SetVerticalAlignment(VAlign_Fill);
-		}
-
-		UImage* DiamondBorder = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-		DiamondBorder->SetBrush(FVelmaraUITheme::MakeImageBrush(
-			FVelmaraUITheme::LoadTexture(VelmaraUIPaths::SlotDiamondNormal),
-			FVector2D(72.0f, 72.0f),
-			FVelmaraUITheme::Bone(0.88f)));
-		if (UOverlaySlot* DBSlot = DiamondOverlay->AddChildToOverlay(DiamondBorder))
-		{
-			DBSlot->SetHorizontalAlignment(HAlign_Fill);
-			DBSlot->SetVerticalAlignment(VAlign_Fill);
-		}
-
-		USizeBox* IconSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-		IconSize->SetWidthOverride(30.0f);
-		IconSize->SetHeightOverride(30.0f);
-		UImage* SkillImg = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-		SkillImg->SetBrush(FVelmaraUITheme::MakeImageBrush(
-			FVelmaraUITheme::LoadTexture(SkillIcons[SkillIdx]),
-			FVector2D(30.0f, 30.0f),
-			FVelmaraUITheme::Bone()));
-		IconSize->SetContent(SkillImg);
-		if (UOverlaySlot* ISlot = DiamondOverlay->AddChildToOverlay(IconSize))
-		{
-			ISlot->SetHorizontalAlignment(HAlign_Center);
-			ISlot->SetVerticalAlignment(VAlign_Center);
-		}
-
-		SkillCol->AddChildToVerticalBox(DiamondSize)->SetHorizontalAlignment(HAlign_Center);
-
-		UCommonTextBlock* KeyHint = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass());
-		KeyHint->SetFont(FVelmaraUITheme::GetDisplayFont(13, 120));
-		KeyHint->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::BoneMuted()));
-		KeyHint->SetJustification(ETextJustify::Center);
-		if (UVerticalBoxSlot* KSlot = SkillCol->AddChildToVerticalBox(KeyHint))
-		{
-			KSlot->SetHorizontalAlignment(HAlign_Center);
-			KSlot->SetPadding(FMargin(0.0f, 4.0f, 0.0f, 0.0f));
-		}
-		SkillHintTexts.Add(KeyHint);
+		BarSlot->SetVerticalAlignment(VAlign_Bottom);
 	}
 
 	UVerticalBox* WeaponCol = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("HUDWeaponCol"));
@@ -479,44 +410,21 @@ void UVelmaraGameplayHUDWidget::BuildHUDTree()
 	{
 		BTextSlot->SetVerticalAlignment(VAlign_Center);
 	}
-
-	RefreshSkillKeyHints();
 }
 
 void UVelmaraGameplayHUDWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
-	if (ULocalPlayer* LP = GetOwningLocalPlayer())
-	{
-		if (UCommonInputSubsystem* InputSys = UCommonInputSubsystem::Get(LP))
-		{
-			InputMethodHandle = InputSys->OnInputMethodChangedNative.AddUObject(this, &UVelmaraGameplayHUDWidget::HandleInputMethodChanged);
-		}
-	}
-
 	if (APlayerController* PC = GetOwningPlayer())
 	{
 		BindToPlayerPawn(PC->GetPawn());
 	}
-	RefreshSkillKeyHints();
 }
 
 void UVelmaraGameplayHUDWidget::NativeDestruct()
 {
 	UnbindFromCurrentPawn();
-
-	if (InputMethodHandle.IsValid())
-	{
-		if (ULocalPlayer* LP = GetOwningLocalPlayer())
-		{
-			if (UCommonInputSubsystem* InputSys = UCommonInputSubsystem::Get(LP))
-			{
-				InputSys->OnInputMethodChangedNative.Remove(InputMethodHandle);
-			}
-		}
-		InputMethodHandle.Reset();
-	}
 
 	Super::NativeDestruct();
 }
@@ -744,34 +652,6 @@ void UVelmaraGameplayHUDWidget::UpdateWeaponSlotIcon(TScriptInterface<IPickable>
 	}
 
 	ActiveWeaponIcon->SetBrush(FVelmaraUITheme::MakeImageBrush(ChosenIcon, FVector2D(52.0f, 52.0f), FVelmaraUITheme::Bone()));
-}
-
-void UVelmaraGameplayHUDWidget::RefreshSkillKeyHints()
-{
-	bool bGamepad = false;
-	if (ULocalPlayer* LP = GetOwningLocalPlayer())
-	{
-		if (const UCommonInputSubsystem* InputSys = UCommonInputSubsystem::Get(LP))
-		{
-			bGamepad = InputSys->GetCurrentInputType() == ECommonInputType::Gamepad;
-		}
-	}
-
-	const TCHAR* KbmLabels[4] = { TEXT("Q"), TEXT("F"), TEXT("RMB"), TEXT("R") };
-	const TCHAR* PadLabels[4] = { TEXT("LB"), TEXT("RB"), TEXT("LT"), TEXT("RT") };
-
-	for (int32 Index = 0; Index < SkillHintTexts.Num() && Index < 4; ++Index)
-	{
-		if (SkillHintTexts[Index])
-		{
-			SkillHintTexts[Index]->SetText(FText::FromString(bGamepad ? PadLabels[Index] : KbmLabels[Index]));
-		}
-	}
-}
-
-void UVelmaraGameplayHUDWidget::HandleInputMethodChanged(ECommonInputType NewInputType)
-{
-	RefreshSkillKeyHints();
 }
 
 void UVelmaraGameplayHUDWidget::OnHealthChanged(const FOnAttributeChangeData& Data)

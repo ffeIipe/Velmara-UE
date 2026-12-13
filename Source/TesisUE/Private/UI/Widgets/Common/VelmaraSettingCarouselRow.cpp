@@ -10,6 +10,7 @@
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
 #include "Components/SizeBox.h"
+#include "Framework/Application/SlateApplication.h"
 #include "UI/Style/VelmaraUITheme.h"
 #include "UI/Widgets/Common/VelmaraCommonStyles.h"
 
@@ -346,7 +347,13 @@ FReply UVelmaraSettingCarouselRow::NativeOnPreviewMouseButtonDown(const FGeometr
 void UVelmaraSettingCarouselRow::NativeOnClicked()
 {
 	Super::NativeOnClicked();
-	StepOption(1);
+	const FVector2D CursorPos = FSlateApplication::Get().GetCursorPos();
+	const bool bOverArrow = (PrevHitBox && PrevHitBox->GetCachedGeometry().IsUnderLocation(CursorPos))
+		|| (NextHitBox && NextHitBox->GetCachedGeometry().IsUnderLocation(CursorPos));
+	if (!bOverArrow)
+	{
+		StepOption(1);
+	}
 }
 
 void UVelmaraSettingCarouselRow::NativeOnHovered()

@@ -6,6 +6,7 @@
 #include "Styling/SlateTypes.h"
 #include "CommonButtonBase.h"
 #include "Framework/Application/SlateApplication.h"
+#include "InputCoreTypes.h"
 #include "Sound/SoundBase.h"
 
 namespace
@@ -397,4 +398,43 @@ FText FVelmaraUITheme::FormatGroupedNumber(int32 Value)
 		Formatted.InsertAt(0, TEXT('-'));
 	}
 	return FText::FromString(Formatted);
+}
+
+FSlateBrush FVelmaraUITheme::MakePromptBoxBrush(const FLinearColor& FillColor, const FLinearColor& OutlineColor)
+{
+	FSlateBrush Brush;
+	Brush.DrawAs = ESlateBrushDrawType::RoundedBox;
+	Brush.TintColor = FSlateColor(FillColor);
+	Brush.OutlineSettings.CornerRadii = FVector4(0.0f, 0.0f, 0.0f, 0.0f);
+	Brush.OutlineSettings.RoundingType = ESlateBrushRoundingType::FixedRadius;
+	Brush.OutlineSettings.Width = 1.0f;
+	Brush.OutlineSettings.Color = FSlateColor(OutlineColor);
+	Brush.OutlineSettings.bUseBrushTransparency = false;
+	return Brush;
+}
+
+FText FVelmaraUITheme::FormatKeyLabel(const FKey& Key)
+{
+	static const TMap<FKey, FString> ShortLabels = {
+		{ EKeys::LeftControl, TEXT("CTRL") },
+		{ EKeys::Gamepad_LeftShoulder, TEXT("LB") },
+		{ EKeys::Gamepad_RightShoulder, TEXT("RB") },
+		{ EKeys::Gamepad_LeftTrigger, TEXT("LT") },
+		{ EKeys::Gamepad_LeftTriggerAxis, TEXT("LT") },
+		{ EKeys::Gamepad_RightTrigger, TEXT("RT") },
+		{ EKeys::Gamepad_RightTriggerAxis, TEXT("RT") },
+		{ EKeys::Gamepad_LeftThumbstick, TEXT("LS") },
+		{ EKeys::Gamepad_RightThumbstick, TEXT("RS") },
+		{ EKeys::Gamepad_FaceButton_Bottom, TEXT("A") },
+		{ EKeys::Gamepad_FaceButton_Right, TEXT("B") },
+		{ EKeys::Gamepad_FaceButton_Left, TEXT("X") },
+		{ EKeys::Gamepad_FaceButton_Top, TEXT("Y") },
+		{ EKeys::Gamepad_DPad_Up, TEXT("↑") },
+		{ EKeys::Gamepad_DPad_Down, TEXT("↓") },
+		{ EKeys::Gamepad_DPad_Left, TEXT("←") },
+		{ EKeys::Gamepad_DPad_Right, TEXT("→") }
+	};
+
+	if (const FString* ShortLabel = ShortLabels.Find(Key)) return FText::FromString(*ShortLabel);
+	return Key.GetDisplayName(false).ToUpper();
 }

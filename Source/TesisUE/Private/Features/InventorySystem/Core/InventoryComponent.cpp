@@ -321,40 +321,15 @@ void UInventoryComponent::ReconstructInventory()
     UpdateInventoryUI();
 }
 
-void UInventoryComponent::PerformInteract(const FVector& StartTrace, const FVector& EndTrace, const float RadiusTrace)
+void UInventoryComponent::PerformInteract(AActor* Target)
 {
-    if (IsInventoryOpen()) return;
+    if (IsInventoryOpen() || !Target) return;
 
-    TArray<AActor*> ActorsToIgnore;
-    ActorsToIgnore.Add(GetOwner());
-
-    FHitResult ResultHit;
-
-    const bool bHit = UKismetSystemLibrary::SphereTraceSingle(
-        GetWorld(),
-        StartTrace,
-        EndTrace,
-        RadiusTrace,
-        UEngineTypes::ConvertToTraceType(ECC_GameTraceChannel5),
-        false,
-        ActorsToIgnore,
-        EDrawDebugTrace::ForDuration,
-        ResultHit,
-        true
-    );
-
-    if (bHit)
+    if (const TScriptInterface<IPickable> Pickable = Target)
     {
-        if (const TScriptInterface<IPickable> Pickable = ResultHit.GetActor())
+        if (!TryAddWeapon(Pickable))
         {
-            if (TryAddWeapon(Pickable))
-            {
-                ActorsToIgnore.Add(Cast<AActor>(Pickable.GetObject()));
-            }
-            else
-            {
-                Pickable->Execute_OnEnteredInventory(Pickable.GetObject(), GetOwner());
-            }
+            Pickable->Execute_OnEnteredInventory(Pickable.GetObject(), GetOwner());
         }
     }
 }

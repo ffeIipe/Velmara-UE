@@ -20,6 +20,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Items/OrbBase.h"
 #include "Subsystems/OrbsPoolManager.h"
+#include "Engine/Texture2D.h"
+#include "UI/Style/VelmaraUITheme.h"
 
 namespace BloodSuck
 {
@@ -34,6 +36,9 @@ namespace BloodSuck
 UBloodSuckAbility::UBloodSuckAbility()
 {
 	SetAssetTags(FGameplayTagContainer(FGameplayTag::RequestGameplayTag(FName("Ability.BloodSuck"), false)));
+
+	static ConstructorHelpers::FObjectFinder<UTexture2D> HUDIconFinder(VelmaraUIPaths::IconStatBlood);
+	HUDIcon = HUDIconFinder.Object;
 
 	static ConstructorHelpers::FObjectFinder<UAnimMontage> DefaultReact(
 		TEXT("/Game/Blueprints/Montages/HitReactions/AM_Katana_Blade_Damage_Front_Big_ver_D_Retargeted"));

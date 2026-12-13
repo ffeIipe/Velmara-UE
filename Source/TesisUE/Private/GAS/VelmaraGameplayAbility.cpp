@@ -118,6 +118,19 @@ float UVelmaraGameplayAbility::GetCooldownTimeRemaining(const FGameplayAbilityAc
 	return FMath::Max(0.f, Remaining);
 }
 
+void UVelmaraGameplayAbility::GetCooldownTimeRemainingAndDuration(FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	float& TimeRemaining, float& CooldownDuration) const
+{
+	Super::GetCooldownTimeRemainingAndDuration(Handle, ActorInfo, TimeRemaining, CooldownDuration);
+
+	const float TotalRemaining = GetCooldownTimeRemaining(ActorInfo);
+	if (TotalRemaining > TimeRemaining)
+	{
+		TimeRemaining = TotalRemaining;
+		CooldownDuration = PlayerCooldown;
+	}
+}
+
 bool UVelmaraGameplayAbility::CheckCost(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	FGameplayTagContainer* OptionalRelevantTags) const
 {

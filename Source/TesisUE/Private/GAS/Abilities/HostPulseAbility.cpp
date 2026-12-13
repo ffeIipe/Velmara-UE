@@ -10,6 +10,8 @@
 #include "Subsystems/SpectralObjectsSubsystem.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Engine/Texture2D.h"
+#include "UI/Style/VelmaraUITheme.h"
 
 namespace
 {
@@ -21,6 +23,9 @@ UHostPulseAbility::UHostPulseAbility()
 	AbilityInputID = EVelmaraAbilityInputID::Skill1;
 	PlayerCooldown = 1.5f;
 	PlayerEnergyCost = 5.f;
+
+	static ConstructorHelpers::FObjectFinder<UTexture2D> HUDIconFinder(VelmaraUIPaths::IconMenuDisplay);
+	HUDIcon = HUDIconFinder.Object;
 
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> OverlayFinder(TEXT("/Game/BloodsenseV2/M_BloodMark_Overlay.M_BloodMark_Overlay"));
 	if (OverlayFinder.Succeeded())
