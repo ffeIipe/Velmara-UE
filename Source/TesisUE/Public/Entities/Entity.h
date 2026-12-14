@@ -86,6 +86,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pool")
 	void ResetForPoolSpawn();
 
+	UFUNCTION(BlueprintCallable, Category = "Pool")
+	void EnsureReturnToPoolAfterDeath(float Delay);
+
 	UFUNCTION(BlueprintCallable)
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	

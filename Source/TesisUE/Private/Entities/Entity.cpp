@@ -385,6 +385,13 @@ void AEntity::ReturnToActorPool()
 	}
 }
 
+void AEntity::EnsureReturnToPoolAfterDeath(const float Delay)
+{
+	if (GetWorldTimerManager().IsTimerActive(DeathDissolveTimerHandle)) return;
+
+	GetWorldTimerManager().SetTimer(DeathDissolveTimerHandle, this, &AEntity::ReturnToActorPool, FMath::Max(Delay, KINDA_SMALL_NUMBER), false);
+}
+
 void AEntity::SpawnDeathOrbs()
 {
 	if (DeathOrbDrops.IsEmpty() || IsPlayerControlled()) return;
