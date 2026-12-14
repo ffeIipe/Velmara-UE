@@ -1,10 +1,10 @@
 #include "Features/SaveSystem/Core/SaveComponent.h"
 
-#if WITH_EDITOR
+#include "Components/ChildActorComponent.h"
+#include "Engine/Level.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
-#include "UObject/UObjectIterator.h"
-#endif
+#include "UObject/Package.h"
 
 USaveComponent::USaveComponent()
 {
@@ -28,65 +28,19 @@ void USaveComponent::InvalidateSaveID()
 {
 	UniqueSaveID.Invalidate();
 }
-#if WITH_EDITOR
-bool USaveComponent::ShouldManageSaveIDInEditor() const
+
+void USaveComponent::AssignIDFromPlacement()
 {
-	const UWorld* World = GetWorld();
-	const AActor* Owner = GetOwner();
-	return World && World->WorldType == EWorldType::Editor && !IsTemplate() && Owner && !Owner->IsChildActor();
+	UniqueSaveID = FGuid::NewDeterministicGuid(GetPlacementPath(GetOwner()));
+	bIsPlacedInLevel = true;
 }
 
-void USaveComponent::OnRegister()
+FString USaveComponent::GetPlacementPath(const AActor* Actor)
 {
-	Super::OnRegister();
-
-	if (!ShouldManageSaveIDInEditor())
+	if (const UChildActorComponent* ParentComponent = Actor->GetParentComponent(); ParentComponent && ParentComponent->GetOwner())
 	{
-		return;
+		return GetPlacementPath(ParentComponent->GetOwner()) + TEXT(".") + ParentComponent->GetName();
 	}
 
-	bool bNeedsNewID = !UniqueSaveID.IsValid();
-	if (!bNeedsNewID)
-	{
-		for (TObjectIterator<USaveComponent> It; It; ++It)
-		{
-			const USaveComponent* Other = *It;
-			if (Other == this || Other->IsTemplate() || !IsValid(Other) || Other->GetWorld() != GetWorld())
-			{
-				continue;
-			}
-			if (Other->UniqueSaveID == UniqueSaveID)
-			{
-				bNeedsNewID = true;
-				break;
-			}
-		}
-	}
-
-	if (bNeedsNewID)
-	{
-		Modify();
-		UniqueSaveID = FGuid::NewGuid();
-	}
+	return UWorld::RemovePIEPrefix(Actor->GetLevel()->GetPackage()->GetName()) + TEXT(".") + Actor->GetName();
 }
-
-void USaveComponent::PostEditImport()
-{
-	Super::PostEditImport();
-
-	if (ShouldManageSaveIDInEditor())
-	{
-		UniqueSaveID = FGuid::NewGuid();
-	}
-}
-
-void USaveComponent::PostDuplicate(EDuplicateMode::Type DuplicateMode)
-{
-	Super::PostDuplicate(DuplicateMode);
-
-	if (DuplicateMode == EDuplicateMode::Normal && ShouldManageSaveIDInEditor())
-	{
-		UniqueSaveID = FGuid::NewGuid();
-	}
-}
-#endif

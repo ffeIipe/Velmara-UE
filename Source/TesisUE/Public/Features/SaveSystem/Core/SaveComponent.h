@@ -25,12 +25,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Save System")
 	void InvalidateSaveID();
 
-#if WITH_EDITOR
-	virtual void OnRegister() override;
-	virtual void PostEditImport() override;
-	virtual void PostDuplicate(EDuplicateMode::Type DuplicateMode) override;
+	void AssignIDFromPlacement();
+
+	bool IsPlacedInLevel() const { return bIsPlacedInLevel; }
 
 private:
-	bool ShouldManageSaveIDInEditor() const;
-#endif
+	static FString GetPlacementPath(const AActor* Actor);
+
+	bool bIsPlacedInLevel = false;
 };

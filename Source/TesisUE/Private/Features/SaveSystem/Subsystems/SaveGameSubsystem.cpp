@@ -6,6 +6,8 @@
 #include "EngineUtils.h"
 #include "Engine/BlueprintGeneratedClass.h"
 #include "Features/SaveSystem/Core/SaveComponent.h"
+#include "Features/InventorySystem/Core/InventoryComponent.h"
+#include "Entities/Entity.h"
 #include "Features/AttributeTreeSystem/Core/AttributeTreeComponent.h"
 #include "Features/WeaponUpgradeSystem/Core/WeaponUpgradeComponent.h"
 #include "GameFramework/Actor.h"
@@ -31,16 +33,53 @@ void USaveGameSubsystem::Deinitialize()
 
 void USaveGameSubsystem::HandleWorldInitializedActors(const UWorld::FActorsInitializedParams& Params)
 {
-	if (!bRestoreOnNextLevel || !CurrentSaveGame) return;
 	if (!Params.World || !Params.World->IsGameWorld() || Params.World->GetGameInstance() != GetGameInstance()) return;
 
+	AssignPlacedActorIDs(Params.World);
+
+	if (!bRestoreOnNextLevel || !CurrentSaveGame) return;
+
+	DestroyActorsDestroyedBeforeSave(Params.World);
 	ApplySavedBlueprintPropertiesBeforeBeginPlay(Params.World);
 }
 
-void USaveGameSubsystem::ApplySavedBlueprintPropertiesBeforeBeginPlay(UWorld* World)
+void USaveGameSubsystem::AssignPlacedActorIDs(UWorld* World)
 {
-	SaveIDsPresentBeforeBeginPlay.Reset();
+	PlacedActorIDs.Reset();
 
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		if (USaveComponent* SaveComp = It->FindComponentByClass<USaveComponent>())
+		{
+			SaveComp->AssignIDFromPlacement();
+			if (!It->IsChildActor())
+			{
+				PlacedActorIDs.Add(SaveComp->UniqueSaveID);
+			}
+		}
+	}
+}
+
+void USaveGameSubsystem::DestroyActorsDestroyedBeforeSave(UWorld* World) const
+{
+	TArray<AActor*> ActorsToDestroy;
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		const USaveComponent* SaveComp = It->FindComponentByClass<USaveComponent>();
+		if (SaveComp && CurrentSaveGame->DestroyedPlacedActors.Contains(SaveComp->UniqueSaveID))
+		{
+			ActorsToDestroy.Add(*It);
+		}
+	}
+
+	for (AActor* Actor : ActorsToDestroy)
+	{
+		Actor->Destroy();
+	}
+}
+
+void USaveGameSubsystem::ApplySavedBlueprintPropertiesBeforeBeginPlay(UWorld* World) const
+{
 	for (TActorIterator<AActor> It(World); It; ++It)
 	{
 		AActor* Actor = *It;
@@ -51,8 +90,6 @@ void USaveGameSubsystem::ApplySavedBlueprintPropertiesBeforeBeginPlay(UWorld* Wo
 
 		const FEntitySaveData* Data = CurrentSaveGame->SavedActors.Find(SaveComp->UniqueSaveID);
 		if (!Data) continue;
-
-		SaveIDsPresentBeforeBeginPlay.Add(SaveComp->UniqueSaveID);
 
 		const UFunction* SaveFunction = Actor->GetClass()->FindFunctionByName(GET_FUNCTION_NAME_CHECKED(ISaveInterface, OnSaveGame));
 		if (SaveFunction && Cast<UBlueprintGeneratedClass>(SaveFunction->GetOwnerClass()))
@@ -106,6 +143,8 @@ void USaveGameSubsystem::DeserializeProperties(UObject* Object, const TArray<uin
 
 void USaveGameSubsystem::SaveGame(int32 SlotIndex)
 {
+	if (bRestoreOnNextLevel) return;
+
 	CurrentSlotIndex = FMath::Clamp(SlotIndex, 0, 2);
 	const FString TargetSlotName = GetSlotNameFromIndex(CurrentSlotIndex);
 
@@ -177,9 +216,8 @@ void USaveGameSubsystem::RestorePendingLevelState()
 {
 	if (!bRestoreOnNextLevel) return;
 
-	bRestoreOnNextLevel = false;
 	RestoreCurrentLevelState();
-	SaveIDsPresentBeforeBeginPlay.Reset();
+	bRestoreOnNextLevel = false;
 	OnGameLoaded.Broadcast(true);
 }
 
@@ -326,6 +364,17 @@ FString USaveGameSubsystem::GetSlotNameFromIndex(int32 SlotIndex) const
 
 void USaveGameSubsystem::SaveLevelActors(UPlayerProgressSaveGame* SaveObject) const
 {
+	SaveObject->DestroyedPlacedActors = PlacedActorIDs;
+
+	for (TActorIterator<AEntity> It(GetWorld()); It; ++It)
+	{
+		const USaveComponent* SaveComp = It->FindComponentByClass<USaveComponent>();
+		if (SaveComp && SaveComp->UniqueSaveID.IsValid() && It->GetInventoryComponent())
+		{
+			It->GetInventoryComponent()->SaveInventory();
+		}
+	}
+
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
 	{
 		AActor* Actor = *It;
@@ -333,10 +382,16 @@ void USaveGameSubsystem::SaveLevelActors(UPlayerProgressSaveGame* SaveObject) co
 		{
 			if (!SaveComp->UniqueSaveID.IsValid()) continue;
 
+			SaveObject->DestroyedPlacedActors.Remove(SaveComp->UniqueSaveID);
+
+			const bool bIsStillHeldByParent = Actor->IsChildActor() && Actor->GetAttachParentActor() == Actor->GetParentActor();
+			if (bIsStillHeldByParent) continue;
+
 			FEntitySaveData ActorData;
 			ActorData.UniqueSaveID = SaveComp->UniqueSaveID;
 			ActorData.Transform = Actor->GetActorTransform();
 			ActorData.ActorClass = Actor->GetClass();
+			ActorData.bPlacedInLevel = SaveComp->IsPlacedInLevel();
 
 			if (Actor->Implements<USaveInterface>())
 			{
@@ -385,7 +440,7 @@ void USaveGameSubsystem::LoadLevelActors(UPlayerProgressSaveGame* SaveObject) co
 	for (const auto& Pair : SaveObject->SavedActors)
 	{
 		const FGuid SavedID = Pair.Key;
-		if (!ProcessedIDs.Contains(SavedID) && !SaveIDsPresentBeforeBeginPlay.Contains(SavedID))
+		if (!ProcessedIDs.Contains(SavedID) && !Pair.Value.bPlacedInLevel)
 		{
 			const FEntitySaveData& Data = Pair.Value;
 			if (Data.ActorClass)

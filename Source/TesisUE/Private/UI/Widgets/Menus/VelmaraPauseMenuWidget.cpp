@@ -160,7 +160,6 @@ void UVelmaraPauseMenuWidget::BuildScreenTree()
 	ResumeButton = AddPauseBtn(NSLOCTEXT("VelmaraUI", "PauseResume", "REANUDAR"), &UVelmaraPauseMenuWidget::HandleResumeClicked);
 	InventoryButton = AddPauseBtn(NSLOCTEXT("VelmaraUI", "PauseInventory", "INVENTARIO"), &UVelmaraPauseMenuWidget::HandleInventoryClicked);
 	SettingsButton = AddPauseBtn(NSLOCTEXT("VelmaraUI", "PauseSettings", "AJUSTES"), &UVelmaraPauseMenuWidget::HandleSettingsClicked);
-	SaveGameButton = AddPauseBtn(NSLOCTEXT("VelmaraUI", "PauseSave", "GUARDAR PARTIDA"), &UVelmaraPauseMenuWidget::HandleSaveGameClicked);
 	LoadGameButton = AddPauseBtn(NSLOCTEXT("VelmaraUI", "PauseLoad", "CARGAR PARTIDA"), &UVelmaraPauseMenuWidget::HandleLoadGameClicked);
 	MainMenuButton = AddPauseBtn(NSLOCTEXT("VelmaraUI", "PauseMainMenu", "MENÚ PRINCIPAL"), &UVelmaraPauseMenuWidget::HandleMainMenuClicked);
 	QuitDesktopButton = AddPauseBtn(NSLOCTEXT("VelmaraUI", "PauseQuit", "SALIR AL ESCRITORIO"), &UVelmaraPauseMenuWidget::HandleQuitDesktopClicked);
@@ -453,20 +452,6 @@ void UVelmaraPauseMenuWidget::HandleSettingsClicked()
 	}
 }
 
-void UVelmaraPauseMenuWidget::HandleSaveGameClicked()
-{
-	if (UVelmaraGameInstance* GI = Cast<UVelmaraGameInstance>(GetGameInstance()))
-	{
-		const int32 SlotToSave = FMath::Clamp(GI->ActiveSaveSlotIndex, 0, 2);
-		GI->SaveGame(SlotToSave);
-		if (UVelmaraPrimaryGameLayout* Layout = UVelmaraPrimaryGameLayout::Get(this))
-		{
-			Layout->ShowTransientNotification(NSLOCTEXT("VelmaraUI", "NotifGameSaved", "PARTIDA GUARDADA"));
-		}
-		RefreshStatusPanel();
-	}
-}
-
 void UVelmaraPauseMenuWidget::HandleLoadGameClicked()
 {
 	if (UVelmaraPrimaryGameLayout* Layout = UVelmaraPrimaryGameLayout::Get(this))
@@ -486,7 +471,7 @@ void UVelmaraPauseMenuWidget::HandleMainMenuClicked()
 	UVelmaraConfirmModalWidget::ShowConfirmModal(
 		this,
 		NSLOCTEXT("VelmaraUI", "PauseMainMenuTitle", "¿VOLVER AL MENÚ PRINCIPAL?"),
-		NSLOCTEXT("VelmaraUI", "PauseMainMenuBody", "Se perderá todo el progreso que no haya sido guardado."),
+		NSLOCTEXT("VelmaraUI", "PauseMainMenuBody", "Se perderá todo el progreso posterior al último checkpoint."),
 		NSLOCTEXT("VelmaraUI", "PauseMainMenuConfirm", "VOLVER AL MENÚ"),
 		NSLOCTEXT("VelmaraUI", "ModalCancel", "CANCELAR"),
 		[WeakThis]()

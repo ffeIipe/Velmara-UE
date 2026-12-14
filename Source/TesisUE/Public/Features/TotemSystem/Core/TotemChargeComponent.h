@@ -108,6 +108,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Possession", meta = (EditCondition = "bIgnorePossessionTraceWhileUncharged"))
 	TEnumAsByte<ECollisionChannel> PossessionTraceChannel = ECC_GameTraceChannel6;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Possession", meta = (ClampMin = "0.0"))
+	float PossessionHitRadius = 120.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Visuals")
 	FName ChargeMaterialParameter = FName("ChargePercent");
 
@@ -119,6 +122,7 @@ protected:
 
 private:
 	void CreateChargeDiamonds();
+	void CreatePossessionHitSphere();
 
 	UPROPERTY(Transient)
 	TObjectPtr<UVelmaraTotemChargeWidget> ChargeWidget;

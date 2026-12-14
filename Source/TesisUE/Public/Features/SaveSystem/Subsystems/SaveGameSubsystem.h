@@ -74,11 +74,13 @@ protected:
 
 private:
 	void HandleWorldInitializedActors(const UWorld::FActorsInitializedParams& Params);
-	void ApplySavedBlueprintPropertiesBeforeBeginPlay(UWorld* World);
+	void AssignPlacedActorIDs(UWorld* World);
+	void DestroyActorsDestroyedBeforeSave(UWorld* World) const;
+	void ApplySavedBlueprintPropertiesBeforeBeginPlay(UWorld* World) const;
 
 	FDelegateHandle WorldInitializedActorsHandle;
 
-	TSet<FGuid> SaveIDsPresentBeforeBeginPlay;
+	TSet<FGuid> PlacedActorIDs;
 
 	FString GetSlotNameFromIndex(int32 SlotIndex) const;
 

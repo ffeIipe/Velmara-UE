@@ -36,7 +36,6 @@ private:
 	void HandleResumeClicked();
 	void HandleInventoryClicked();
 	void HandleSettingsClicked();
-	void HandleSaveGameClicked();
 	void HandleLoadGameClicked();
 	void HandleMainMenuClicked();
 	void HandleQuitDesktopClicked();
@@ -49,9 +48,6 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UVelmaraButtonBase> SettingsButton;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UVelmaraButtonBase> SaveGameButton;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UVelmaraButtonBase> LoadGameButton;

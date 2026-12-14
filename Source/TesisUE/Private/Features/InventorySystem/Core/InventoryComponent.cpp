@@ -258,6 +258,7 @@ void UInventoryComponent::SaveInventory()
             {
                 if (USaveComponent* SaveComp = WeaponActor->FindComponentByClass<USaveComponent>())
                 {
+                    SaveComp->GenerateSaveID();
                     Data.UniqueSaveID = SaveComp->UniqueSaveID;
                 }
             }

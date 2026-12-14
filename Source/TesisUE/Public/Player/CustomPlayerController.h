@@ -106,6 +106,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GAS|Possession", meta = (ClampMin = "1.0"))
 	float PossessionHoverTraceRadius = 30.0f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GAS|Possession", meta = (ClampMin = "0.0"))
+	float PossessionTraceIgnoreBlockerMaxSize = 150.0f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GAS|Possession", meta = (ClampMin = "0.05"))
 	float PossessionHoverTickInterval = 0.1f;
 

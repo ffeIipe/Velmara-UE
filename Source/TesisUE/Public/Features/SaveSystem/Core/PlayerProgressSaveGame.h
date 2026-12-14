@@ -32,6 +32,9 @@ public:
     UPROPERTY(VisibleAnywhere, Category = "Save Data")
     TMap<FGuid, FEntitySaveData> SavedActors;
 
+    UPROPERTY(VisibleAnywhere, Category = "Save Data")
+    TSet<FGuid> DestroyedPlacedActors;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SaveGameData|Progression")
     TMap<FGameplayTag, int32> AttributeTreeLevels;
 

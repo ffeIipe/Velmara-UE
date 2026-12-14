@@ -4,6 +4,7 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "Components/MeshComponent.h"
+#include "Components/SphereComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Entities/Entity.h"
 #include "Features/TotemSystem/Subsystems/TotemSubsystem.h"
@@ -32,12 +33,34 @@ void UTotemChargeComponent::BeginPlay()
 	}
 
 	CreateChargeDiamonds();
+	CreatePossessionHitSphere();
 
 	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
 	{
 		RefreshPossessionTraceResponse();
 		RefreshChargeMaterials();
 	}));
+}
+
+void UTotemChargeComponent::CreatePossessionHitSphere()
+{
+	AActor* Owner = GetOwner();
+	if (PossessionHitRadius <= 0.f || !Owner || !Owner->GetRootComponent()) return;
+
+	FVector Origin;
+	FVector Extent;
+	Owner->GetActorBounds(true, Origin, Extent);
+
+	USphereComponent* HitSphere = NewObject<USphereComponent>(Owner, TEXT("PossessionHitSphere"));
+	HitSphere->SetSphereRadius(PossessionHitRadius);
+	HitSphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	HitSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
+	HitSphere->SetCollisionResponseToChannel(PossessionTraceChannel, ECR_Block);
+	HitSphere->SetGenerateOverlapEvents(false);
+	HitSphere->SetCanEverAffectNavigation(false);
+	HitSphere->SetupAttachment(Owner->GetRootComponent());
+	HitSphere->RegisterComponent();
+	HitSphere->SetWorldLocation(Origin);
 }
 
 void UTotemChargeComponent::CreateChargeDiamonds()

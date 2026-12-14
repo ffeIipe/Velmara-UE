@@ -23,4 +23,7 @@ struct FEntitySaveData
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame)
 	TMap<FName, float> SavedStats;
+
+	UPROPERTY()
+	bool bPlacedInLevel = true;
 };

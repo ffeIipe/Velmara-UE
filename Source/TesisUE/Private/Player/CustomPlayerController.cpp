@@ -24,6 +24,7 @@
 #include "GAS/VelmaraAbilityInputID.h"
 #include "GAS/VelmaraAttributeSet.h"
 #include "GameFramework/Character.h"
+#include "Perception/AIPerceptionStimuliSourceComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GenericTeamAgentInterface.h"
 #include "Kismet/GameplayStatics.h"
@@ -43,6 +44,17 @@ namespace
         const FGameplayAttribute HealthAttribute = UVelmaraAttributeSet::GetHealthAttribute();
         return ASC && ASC->HasAttributeSetForAttribute(HealthAttribute) && ASC->GetNumericAttribute(UVelmaraAttributeSet::GetMaxHealthAttribute()) > 0.f
             && ASC->GetNumericAttribute(HealthAttribute) <= 0.f;
+    }
+
+    void CancelPendingPossessAbility(APawn* Host)
+    {
+        UAbilitySystemComponent* HostASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Host);
+        if (!HostASC) return;
+
+        if (const FGameplayAbilitySpec* PossessSpec = HostASC->FindAbilitySpecFromInputID(static_cast<int32>(EVelmaraAbilityInputID::Possess)))
+        {
+            HostASC->CancelAbilityHandle(PossessSpec->Handle);
+        }
     }
 
     float PlayReactionMontage(ACharacter* Character, UAnimMontage* Montage)
@@ -254,6 +266,7 @@ void ACustomPlayerController::TickPossession()
     if (bShouldEnd)
     {
         bEndingPossession = true;
+        CancelPendingPossessAbility(GetPawn());
         UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(GetPawn(), FGameplayTag::RequestGameplayTag(TEXT("Event.Posses.Return")), FGameplayEventData());
     }
 }
@@ -399,6 +412,17 @@ void ACustomPlayerController::RestoreOriginalBody(APawn* ReferenceHost)
         {
             Movement->SetMovementMode(MOVE_Walking);
         }
+        OriginalCharacter->GetMesh()->bPauseAnims = false;
+    }
+
+    if (UAIPerceptionStimuliSourceComponent* StimuliSource = OriginalBody->FindComponentByClass<UAIPerceptionStimuliSourceComponent>())
+    {
+        StimuliSource->RegisterWithPerceptionSystem();
+    }
+
+    if (UAbilitySystemComponent* BodyASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(OriginalBody))
+    {
+        BodyASC->SetLooseGameplayTagCount(FGameplayTag::RequestGameplayTag(TEXT("State.Possessing")), 0);
     }
 
     bOriginalBodyProtected = false;
@@ -771,17 +795,27 @@ void ACustomPlayerController::TickPossessionHover()
         Params.AddIgnoredActor(OriginalBody);
     }
 
-    FHitResult Hit;
-    const bool bHit = World->SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECC_GameTraceChannel6, FCollisionShape::MakeSphere(FMath::Max(PossessionHoverTraceRadius, 1.f)), Params);
+    const FCollisionShape TraceShape = FCollisionShape::MakeSphere(FMath::Max(PossessionHoverTraceRadius, 1.f));
+    constexpr int32 MaxIgnoredBlockers = 8;
 
     AActor* NewHovered = nullptr;
-    if (bHit)
+    for (int32 Iteration = 0; Iteration <= MaxIgnoredBlockers; ++Iteration)
     {
+        FHitResult Hit;
+        if (!World->SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECC_GameTraceChannel6, TraceShape, Params)) break;
+
         AActor* HitActor = Hit.GetActor();
         if (HitActor && CanPossessActor(HitActor) && HitActor->FindFunction(TEXT("OnHoveredPossession")))
         {
             NewHovered = HitActor;
+            break;
         }
+
+        const UPrimitiveComponent* HitComponent = Hit.GetComponent();
+        const bool bSmallBlocker = HitComponent && HitComponent->Bounds.SphereRadius * 2.f <= PossessionTraceIgnoreBlockerMaxSize;
+        if (!bSmallBlocker) break;
+
+        Params.AddIgnoredComponent(HitComponent);
     }
 
     AActor* OldHovered = CurrentHoveredPossessable.Get();
