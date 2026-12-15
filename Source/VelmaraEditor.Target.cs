@@ -1,11 +1,11 @@
 using UnrealBuildTool;
 using System.Collections.Generic;
 
-public class TesisUETarget : TargetRules
+public class VelmaraEditorTarget : TargetRules
 {
-	public TesisUETarget(TargetInfo Target) : base(Target)
+	public VelmaraEditorTarget( TargetInfo Target) : base(Target)
 	{
-		Type = TargetType.Game;
+		Type = TargetType.Editor;
 		DefaultBuildSettings = BuildSettingsVersion.V4;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_3;
 		ExtraModuleNames.Add("TesisUE");

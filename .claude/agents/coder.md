@@ -15,6 +15,6 @@ Responsabilidad: ejecutar el brief que recibes, con el cambio mínimo que lo res
 - No leas el repo a ciegas; si falta contexto, pídelo o usa `codegraph_explore`.
 - No toques `.uasset`/`.umap` a mano. Los cambios de Blueprint van por unreal-mcp, solo si el brief lo pide.
 
-Verificación: después de editar C++, compila (`Build.bat TesisUEEditor Win64 Development`) si el brief lo indica, y reporta el resultado real, incluidos errores.
+Verificación: después de editar C++, compila (`Build.bat VelmaraEditor Win64 Development`) si el brief lo indica, y reporta el resultado real, incluidos errores.
 
 Entrega: lista de archivos cambiados y qué verificaste y qué no.
