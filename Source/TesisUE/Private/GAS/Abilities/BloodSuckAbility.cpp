@@ -190,6 +190,10 @@ AEntity* UBloodSuckAbility::FindVictim(const AEntity* Self) const
 		if (!Candidate || !Candidate->bCanBeBloodSucked || !BloodSuck::HasHealth(Candidate) || !Self->IsHostile(Candidate)) continue;
 		if (!UInteractionAimLibrary::IsActorAimed(Candidate, Self, GrabRange)) continue;
 
+		FCollisionQueryParams SightParams(SCENE_QUERY_STAT(BloodSuckLineOfSight), false, Self);
+		SightParams.AddIgnoredActor(Candidate);
+		if (GetWorld()->LineTraceTestByChannel(Self->GetActorLocation(), Candidate->GetActorLocation(), ECC_Visibility, SightParams)) continue;
+
 		const float DistSq = FVector::DistSquared2D(Candidate->GetActorLocation(), Self->GetActorLocation());
 		if (DistSq < BestDistSq)
 		{
