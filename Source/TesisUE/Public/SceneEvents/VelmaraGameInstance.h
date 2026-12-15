@@ -202,6 +202,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Settings|Gameplay")
 	void SetCameraAssist(bool bEnabled);
 
+	UFUNCTION(BlueprintCallable, Category = "Settings")
+	void SetShowFPS(bool bEnabled);
+
 	UFUNCTION(BlueprintCallable, Category = "Settings|Accessibility")
 	void SetSubtitlesEnabled(bool bEnabled);
 
@@ -288,6 +291,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Settings|Gameplay")
 	bool IsCameraAssist() const;
+
+	UFUNCTION(BlueprintPure, Category = "Settings")
+	bool IsShowFPSEnabled() const;
 
 	UFUNCTION(BlueprintPure, Category = "Settings|Accessibility")
 	bool AreSubtitlesEnabled() const;

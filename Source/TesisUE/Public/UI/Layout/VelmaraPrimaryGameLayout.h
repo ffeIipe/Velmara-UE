@@ -114,6 +114,8 @@ private:
 	bool IsInteractiveMenuWidget(const UCommonActivatableWidget* Widget) const;
 	void UpdateCinematicHUDFade(float DeltaTime);
 	void ApplyGameplayHUDOpacity(float Opacity);
+	void BuildFPSCounter(UOverlay* RootOverlay);
+	void UpdateFPSCounter(float DeltaTime);
 
 	UPROPERTY(Transient)
 	TObjectPtr<UVelmaraWorldPromptsWidget> WorldPromptsLayer;
@@ -136,6 +138,16 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UCommonTextBlock> NotificationText;
 
+	UPROPERTY(Transient)
+	TObjectPtr<UBorder> FPSCounter;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UCommonTextBlock> FPSValueText;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UCommonTextBlock> FrameTimeText;
+
+	float FPSRefreshRemainingSeconds = 0.0f;
 	float NotificationRemainingSeconds = 0.0f;
 	float NotificationTotalSeconds = 3.0f;
 	float GameplayHUDOpacity = 1.0f;

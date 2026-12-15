@@ -267,7 +267,7 @@ void UVelmaraSettingsMenuWidget::BuildScreenTree()
 	{
 		CrestSlot->SetHorizontalAlignment(HAlign_Right);
 		CrestSlot->SetVerticalAlignment(VAlign_Top);
-		CrestSlot->SetPadding(FMargin(0.0f, 40.0f, 60.0f, 0.0f));
+		CrestSlot->SetPadding(FMargin(0.0f, 72.0f, 60.0f, 0.0f));
 	}
 
 	UVerticalBox* MainVBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("SettingsMainVBox"));
@@ -655,6 +655,25 @@ void UVelmaraSettingsMenuWidget::BuildDisplayPage(UVerticalBox* PageBox)
 			if (bSyncingRows || !FpsOptions.IsValidIndex(NewIdx)) return;
 			StagedGraphics.FrameRateLimit = FpsOptions[NewIdx];
 			UpdateDirtyState();
+		});
+
+	ShowFpsRow = AddCarouselRow(
+		PageBox,
+		NSLOCTEXT("VelmaraUI", "OptShowFps", "MOSTRAR FPS"),
+		MakeOffOnOptions(),
+		0,
+		true,
+		MakeMeta(
+			NSLOCTEXT("VelmaraUI", "MetaShowFpsTitle", "MOSTRAR FPS"),
+			NSLOCTEXT("VelmaraUI", "MetaShowFpsDesc", "Muestra en la esquina superior derecha los cuadros por segundo y el tiempo de cuadro. Se aplica al instante."),
+			NSLOCTEXT("VelmaraUI", "MetaShowFpsQuote", "\"Quien mide el pulso domina la cacería.\"")),
+		[this](int32 NewIdx)
+		{
+			if (bSyncingRows) return;
+			if (UVelmaraGameInstance* GI = Cast<UVelmaraGameInstance>(GetGameInstance()))
+			{
+				GI->SetShowFPS(NewIdx == 1);
+			}
 		});
 
 	GammaRow = AddSliderRow(
@@ -1175,6 +1194,7 @@ void UVelmaraSettingsMenuWidget::RefreshAllFromGameInstance()
 		MaxFpsRow->SetSelectedIndex(FpsIdx, false);
 	}
 
+	if (ShowFpsRow) ShowFpsRow->SetSelectedIndex(GI->IsShowFPSEnabled() ? 1 : 0, false);
 	if (GammaRow) GammaRow->SetSliderValue(GI->GetGamma(), false);
 	if (MasterVolumeRow) MasterVolumeRow->SetSliderValue(GI->GetMasterVolume(), false);
 	if (MusicVolumeRow) MusicVolumeRow->SetSliderValue(GI->GetMusicVolume(), false);

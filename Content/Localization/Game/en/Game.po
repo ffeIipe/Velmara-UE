@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-15 22:29\n"
-"PO-Revision-Date: 2026-12-15 22:29\n"
+"POT-Creation-Date: 2026-12-15 22:54\n"
+"PO-Revision-Date: 2026-12-15 22:54\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -691,6 +691,13 @@ msgctxt ",4D282AC54DC840ED4DD7439FD1EFD725"
 msgid "«Hay verdades que solo se oyen en el silencio.»"
 msgstr "\"There are truths that can only be heard in silence.\""
 
+#. Key:	TextBlockDefaultValue
+#. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_OptionsMenu.WBP_OptionsMenu_C:WidgetTree.Text_Lumen.Text
+#: /Game/Blueprints/HUD/Menus/WBP_OptionsMenu.WBP_OptionsMenu_C:WidgetTree.Text_Lumen.Text
+msgctxt "UMG,TextBlockDefaultValue"
+msgid "Text Block"
+msgstr ""
+
 #. Key:	2D5C17C1488DF3932BC00EB9C3941915
 #. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_ShopItemButton.WBP_ShopItemButton_C:UpdateVisuals [Script Bytecode]
 #: /Game/Blueprints/HUD/Menus/WBP_ShopItemButton.WBP_ShopItemButton_C:UpdateVisuals [Script Bytecode]
@@ -753,13 +760,6 @@ msgstr "Dodge"
 msgctxt ",578BE11B493AA273A23F588EBF7F7E10"
 msgid "Sin poseer"
 msgstr "Not possessing"
-
-#. Key:	TextBlockDefaultValue
-#. SourceLocation:	/Game/Blueprints/HUD/WBP_PlayerHUD.WBP_PlayerHUD_C:WidgetTree.CommonTextBlock_PlayerState.Text
-#: /Game/Blueprints/HUD/WBP_PlayerHUD.WBP_PlayerHUD_C:WidgetTree.CommonTextBlock_PlayerState.Text
-msgctxt "UMG,TextBlockDefaultValue"
-msgid "Text Block"
-msgstr ""
 
 #. Key:	44BCE6044310FBFDF483A8BB282DB4B4
 #. SourceLocation:	/Game/Maps/SubLevels/Blueprints.Blueprints:PersistentLevel.BP_Prompt_PopUp_Key_C_0.TutorialPromptData(0).TutorialPromptData.Parragraph_5_3216730942A07D06C63C1095CF1D620F
@@ -2329,254 +2329,296 @@ msgctxt "VelmaraUI,DeleteSlotConfirm"
 msgid "ELIMINAR"
 msgstr "DELETE"
 
+#. Key:	OptSubOff
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1002)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1002)
+msgctxt "VelmaraUI,OptSubOff"
+msgid "DESACTIVADOS"
+msgstr "DISABLED"
+
+#. Key:	OptSubOn
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1003)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1003)
+msgctxt "VelmaraUI,OptSubOn"
+msgid "ACTIVADOS"
+msgstr "ENABLED"
+
+#. Key:	OptSubtitles
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1007)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1007)
+msgctxt "VelmaraUI,OptSubtitles"
+msgid "SUBTÍTULOS"
+msgstr "SUBTITLES"
+
+#. Key:	MetaSubTitle
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1012)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1012)
+msgctxt "VelmaraUI,MetaSubTitle"
+msgid "SUBTÍTULOS"
+msgstr "SUBTITLES"
+
+#. Key:	MetaSubDesc
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1013)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1013)
+msgctxt "VelmaraUI,MetaSubDesc"
+msgid "Muestra subtítulos de diálogos y narración sobre una banda oscura legible en la parte inferior."
+msgstr "Displays dialogue and narration subtitles over a legible dark band at the bottom."
+
+#. Key:	MetaSubQuote
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1014)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1014)
+msgctxt "VelmaraUI,MetaSubQuote"
+msgid "\"Ningún susurro debe perderse en el viento.\""
+msgstr "\"No whisper should be lost in the wind.\""
+
 #. Key:	SubSmall
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1006)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1006)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1025)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1025)
 msgctxt "VelmaraUI,SubSmall"
 msgid "PEQUEÑO"
 msgstr "SMALL"
 
 #. Key:	SubNormal
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1007)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1007)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1026)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1026)
 msgctxt "VelmaraUI,SubNormal"
 msgid "NORMAL"
 msgstr "NORMAL"
 
 #. Key:	SubLarge
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1008)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1008)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1027)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1027)
 msgctxt "VelmaraUI,SubLarge"
 msgid "GRANDE"
 msgstr "LARGE"
 
 #. Key:	OptSubSize
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1012)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1012)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1031)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1031)
 msgctxt "VelmaraUI,OptSubSize"
 msgid "TAMAÑO DE SUBTÍTULOS"
 msgstr "SUBTITLE SIZE"
 
 #. Key:	MetaSubSizeTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1017)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1017)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1036)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1036)
 msgctxt "VelmaraUI,MetaSubSizeTitle"
 msgid "TAMAÑO DE SUBTÍTULOS"
 msgstr "SUBTITLE SIZE"
 
 #. Key:	MetaSubSizeDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1018)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1018)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1037)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1037)
 msgctxt "VelmaraUI,MetaSubSizeDesc"
 msgid "Ajusta el tamaño tipográfico de los subtítulos (Pequeño 24px, Normal 30px, Grande 38px)."
 msgstr "Adjusts the font size of subtitles (Small 24px, Normal 30px, Large 38px)."
 
 #. Key:	MetaSubSizeQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1019)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1019)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1038)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1038)
 msgctxt "VelmaraUI,MetaSubSizeQuote"
 msgid "\"Claridad incluso en medio del eclipse.\""
 msgstr "\"Clarity even amid the eclipse.\""
 
 #. Key:	OptLanguage
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1040)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1040)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1059)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1059)
 msgctxt "VelmaraUI,OptLanguage"
 msgid "IDIOMA DE TEXTOS"
 msgstr "TEXT LANGUAGE"
 
 #. Key:	MetaLangTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1045)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1045)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1064)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1064)
 msgctxt "VelmaraUI,MetaLangTitle"
 msgid "IDIOMA DE TEXTOS"
 msgstr "TEXT LANGUAGE"
 
 #. Key:	MetaLangDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1046)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1046)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1065)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1065)
 msgctxt "VelmaraUI,MetaLangDesc"
 msgid "Cambia la cultura activa de textos, menús y subtítulos de Velmara."
 msgstr "Changes the active culture for Velmara's texts, menus and subtitles."
 
 #. Key:	MetaLangQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1047)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1047)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1066)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1066)
 msgctxt "VelmaraUI,MetaLangQuote"
 msgid "\"Las lenguas antiguas conservan el mismo juramento.\""
 msgstr "\"The ancient tongues keep the same oath.\""
 
 #. Key:	CreditsProject
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1071)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1071)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1090)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1090)
 msgctxt "VelmaraUI,CreditsProject"
 msgid "VELMARA — PROYECTO DE TESIS"
 msgstr "VELMARA — THESIS PROJECT"
 
 #. Key:	CreditDevDetail
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1108)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1108)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1127)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1127)
 msgctxt "VelmaraUI,CreditDevDetail"
 msgid "Equipo Velmara — Tesis Unreal Engine 5"
 msgstr "Velmara Team — Unreal Engine 5 Thesis"
 
 #. Key:	CreditDevRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1108)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1108)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1127)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1127)
 msgctxt "VelmaraUI,CreditDevRole"
 msgid "DESARROLLO Y ARQUITECTURA C++"
 msgstr "DEVELOPMENT AND C++ ARCHITECTURE"
 
 #. Key:	CreditCombatDetail
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1109)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1109)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1128)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1128)
 msgctxt "VelmaraUI,CreditCombatDetail"
 msgid "Gameplay Ability System · Motion Warping · Posesión Espectral"
 msgstr "Gameplay Ability System · Motion Warping · Spectral Possession"
 
 #. Key:	CreditCombatRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1109)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1109)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1128)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1128)
 msgctxt "VelmaraUI,CreditCombatRole"
 msgid "SISTEMA DE COMBATE, IA Y GAS"
 msgstr "COMBAT, AI AND GAS SYSTEM"
 
 #. Key:	CreditAudioDetail
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1110)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1110)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1129)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1129)
 msgctxt "VelmaraUI,CreditAudioDetail"
 msgid "MetaSounds · Audio Modulation (Buses y Mezclas Dinámicas)"
 msgstr "MetaSounds · Audio Modulation (Dynamic Buses and Mixes)"
 
 #. Key:	CreditAudioRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1110)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1110)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1129)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1129)
 msgctxt "VelmaraUI,CreditAudioRole"
 msgid "AUDIO Y DISEÑO SONORO"
 msgstr "AUDIO AND SOUND DESIGN"
 
 #. Key:	CreditUIDetail
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1111)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1111)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1130)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1130)
 msgctxt "VelmaraUI,CreditUIDetail"
 msgid "Common UI · Common Input · Tipografías Forum & Cardo"
 msgstr "Common UI · Common Input · Forum & Cardo Typefaces"
 
 #. Key:	CreditUIRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1111)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1111)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1130)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1130)
 msgctxt "VelmaraUI,CreditUIRole"
 msgid "INTERFAZ Y EXPERIENCIA DE USUARIO"
 msgstr "INTERFACE AND USER EXPERIENCE"
 
 #. Key:	CreditEngineRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1112)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1112)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1131)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1131)
 msgctxt "VelmaraUI,CreditEngineRole"
 msgid "MOTOR Y HERRAMIENTAS"
 msgstr "ENGINE AND TOOLS"
 
 #. Key:	MetaCredTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1245)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1245)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1265)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1265)
 msgctxt "VelmaraUI,MetaCredTitle"
 msgid "CRÉDITOS"
 msgstr "CREDITS"
 
 #. Key:	MetaCredDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1246)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1246)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1266)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1266)
 msgctxt "VelmaraUI,MetaCredDesc"
 msgid "Velmara es un ARPG gótico de acción desarrollado como proyecto de Tesis en Unreal Engine 5."
 msgstr "Velmara is a gothic action ARPG developed as a Thesis project in Unreal Engine 5."
 
 #. Key:	MetaCredQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1247)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1247)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1267)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1267)
 msgctxt "VelmaraUI,MetaCredQuote"
 msgid "\"Algunas cosas nunca mueren.\""
 msgstr "\"Some things never die.\""
 
 #. Key:	FooterChange
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1303)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1303)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1323)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1323)
 msgctxt "VelmaraUI,FooterChange"
 msgid "CAMBIAR"
 msgstr "CHANGE"
 
 #. Key:	FooterApply
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1304)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1304)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1324)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1324)
 msgctxt "VelmaraUI,FooterApply"
 msgid "APLICAR CAMBIOS"
 msgstr "APPLY CHANGES"
 
 #. Key:	FooterReset
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1305)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1305)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1325)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1325)
 msgctxt "VelmaraUI,FooterReset"
 msgid "RESTABLECER"
 msgstr "RESET"
 
 #. Key:	NotifGraphicsApplied
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1325)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1325)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1345)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1345)
 msgctxt "VelmaraUI,NotifGraphicsApplied"
 msgid "CAMBIOS GRÁFICOS APLICADOS"
 msgstr "GRAPHICS CHANGES APPLIED"
 
 #. Key:	ResetModalTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1335)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1335)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1355)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1355)
 msgctxt "VelmaraUI,ResetModalTitle"
 msgid "¿RESTABLECER AJUSTES?"
 msgstr "RESET SETTINGS?"
 
 #. Key:	ResetModalBody
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1336)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1336)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1356)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1356)
 msgctxt "VelmaraUI,ResetModalBody"
 msgid "Todos los parámetros de pantalla, sonido, juego, controles y accesibilidad volverán a sus valores predeterminados."
 msgstr "All display, sound, gameplay, controls and accessibility parameters will return to their default values."
 
 #. Key:	ResetModalConfirm
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1337)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1337)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1357)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1357)
 msgctxt "VelmaraUI,ResetModalConfirm"
 msgid "RESTABLECER"
 msgstr "RESET"
 
 #. Key:	NotifResetDone
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1352)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1352)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1372)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1372)
 msgctxt "VelmaraUI,NotifResetDone"
 msgid "AJUSTES RESTABLECIDOS"
 msgstr "SETTINGS RESET"
 
 #. Key:	PendingExitTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1368)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1368)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1388)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1388)
 msgctxt "VelmaraUI,PendingExitTitle"
 msgid "¿APLICAR CAMBIOS GRÁFICOS?"
 msgstr "APPLY GRAPHICS CHANGES?"
 
 #. Key:	PendingExitBody
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1369)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1369)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1389)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1389)
 msgctxt "VelmaraUI,PendingExitBody"
 msgid "Hay modificaciones gráficas sin aplicar. ¿Deseas aplicarlas antes de salir o descartarlas?"
 msgstr "There are unapplied graphics changes. Do you want to apply them before leaving or discard them?"
 
 #. Key:	PendingExitApply
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1370)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1370)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1390)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1390)
 msgctxt "VelmaraUI,PendingExitApply"
 msgid "APLICAR Y SALIR"
 msgstr "APPLY AND EXIT"
 
 #. Key:	PendingExitDiscard
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1371)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1371)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1391)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1391)
 msgctxt "VelmaraUI,PendingExitDiscard"
 msgid "DESCARTAR"
 msgstr "DISCARD"
@@ -2980,40 +3022,54 @@ msgctxt "VelmaraUI,MetaFpsQuote"
 msgid "\"La precisión letal exige un pulso constante.\""
 msgstr "\"Lethal precision demands a steady pulse.\""
 
-#. Key:	OptGamma
+#. Key:	OptShowFps
 #. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(662)
 #: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(662)
+msgctxt "VelmaraUI,OptShowFps"
+msgid "MOSTRAR FPS"
+msgstr "SHOW FPS"
+
+#. Key:	MetaShowFpsTitle
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(667)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(667)
+msgctxt "VelmaraUI,MetaShowFpsTitle"
+msgid "MOSTRAR FPS"
+msgstr "SHOW FPS"
+
+#. Key:	MetaShowFpsDesc
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(668)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(668)
+msgctxt "VelmaraUI,MetaShowFpsDesc"
+msgid "Muestra en la esquina superior derecha los cuadros por segundo y el tiempo de cuadro. Se aplica al instante."
+msgstr "Shows frames per second and frame time in the top-right corner. Applies instantly."
+
+#. Key:	MetaShowFpsQuote
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(669)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(669)
+msgctxt "VelmaraUI,MetaShowFpsQuote"
+msgid "\"Quien mide el pulso domina la cacería.\""
+msgstr "\"Who measures the pulse rules the hunt.\""
+
+#. Key:	OptGamma
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(681)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(681)
 msgctxt "VelmaraUI,OptGamma"
 msgid "BRILLO / GAMMA"
 msgstr "BRIGHTNESS / GAMMA"
 
 #. Key:	MetaGammaTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(669)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(669)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(688)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(688)
 msgctxt "VelmaraUI,MetaGammaTitle"
 msgid "BRILLO / GAMMA"
 msgstr "BRIGHTNESS / GAMMA"
 
 #. Key:	MetaGammaDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(670)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(670)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(689)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(689)
 msgctxt "VelmaraUI,MetaGammaDesc"
 msgid "Calibra la luminancia de la imagen en tiempo real sin necesidad de aplicar cambios."
 msgstr "Calibrates the image luminance in real time without needing to apply changes."
-
-#. Key:	MetaGammaQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(671)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(671)
-msgctxt "VelmaraUI,MetaGammaQuote"
-msgid "\"Distingue al cazador de la sombra antes de que sea tarde.\""
-msgstr "\"Tell the hunter from the shadow before it is too late.\""
-
-#. Key:	OptMasterVol
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(689)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(689)
-msgctxt "VelmaraUI,OptMasterVol"
-msgid "VOLUMEN GENERAL"
-msgstr "MASTER VOLUME"
 
 #. Key:	OptOff
 #. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(69)
@@ -3022,26 +3078,12 @@ msgctxt "VelmaraUI,OptOff"
 msgid "DESACTIVADA"
 msgstr "DISABLED"
 
-#. Key:	MetaMasterTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(696)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(696)
-msgctxt "VelmaraUI,MetaMasterTitle"
-msgid "VOLUMEN GENERAL"
-msgstr "MASTER VOLUME"
-
-#. Key:	MetaMasterDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(697)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(697)
-msgctxt "VelmaraUI,MetaMasterDesc"
-msgid "Ajusta en vivo el volumen maestro de todos los buses y clases de sonido del juego."
-msgstr "Adjusts in real time the master volume of all buses and sound classes in the game."
-
-#. Key:	MetaMasterQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(698)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(698)
-msgctxt "VelmaraUI,MetaMasterQuote"
-msgid "\"Hasta el silencio de la catedral tiene eco.\""
-msgstr "\"Even the silence of the cathedral has an echo.\""
+#. Key:	MetaGammaQuote
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(690)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(690)
+msgctxt "VelmaraUI,MetaGammaQuote"
+msgid "\"Distingue al cazador de la sombra antes de que sea tarde.\""
+msgstr "\"Tell the hunter from the shadow before it is too late.\""
 
 #. Key:	OptOn
 #. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(70)
@@ -3050,432 +3092,418 @@ msgctxt "VelmaraUI,OptOn"
 msgid "ACTIVADA"
 msgstr "ENABLED"
 
+#. Key:	OptMasterVol
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(708)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(708)
+msgctxt "VelmaraUI,OptMasterVol"
+msgid "VOLUMEN GENERAL"
+msgstr "MASTER VOLUME"
+
+#. Key:	MetaMasterTitle
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(715)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(715)
+msgctxt "VelmaraUI,MetaMasterTitle"
+msgid "VOLUMEN GENERAL"
+msgstr "MASTER VOLUME"
+
+#. Key:	MetaMasterDesc
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(716)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(716)
+msgctxt "VelmaraUI,MetaMasterDesc"
+msgid "Ajusta en vivo el volumen maestro de todos los buses y clases de sonido del juego."
+msgstr "Adjusts in real time the master volume of all buses and sound classes in the game."
+
+#. Key:	MetaMasterQuote
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(717)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(717)
+msgctxt "VelmaraUI,MetaMasterQuote"
+msgid "\"Hasta el silencio de la catedral tiene eco.\""
+msgstr "\"Even the silence of the cathedral has an echo.\""
+
 #. Key:	OptMusicVol
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(710)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(710)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(729)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(729)
 msgctxt "VelmaraUI,OptMusicVol"
 msgid "MÚSICA"
 msgstr "MUSIC"
 
 #. Key:	MetaMusicTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(717)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(717)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(736)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(736)
 msgctxt "VelmaraUI,MetaMusicTitle"
 msgid "MÚSICA"
 msgstr "MUSIC"
 
 #. Key:	MetaMusicDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(718)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(718)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(737)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(737)
 msgctxt "VelmaraUI,MetaMusicDesc"
 msgid "Controla la intensidad de la banda sonora y los temas de menú y combate en tiempo real."
 msgstr "Controls the intensity of the soundtrack and the menu and combat themes in real time."
 
 #. Key:	MetaMusicQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(719)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(719)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(738)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(738)
 msgctxt "VelmaraUI,MetaMusicQuote"
 msgid "\"Los coros fúnebres anuncian al Paladín.\""
 msgstr "\"The funeral choirs herald the Paladin.\""
 
 #. Key:	OptSFXVol
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(731)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(731)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(750)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(750)
 msgctxt "VelmaraUI,OptSFXVol"
 msgid "EFECTOS DE SONIDO"
 msgstr "SOUND EFFECTS"
 
 #. Key:	MetaSFXTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(738)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(738)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(757)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(757)
 msgctxt "VelmaraUI,MetaSFXTitle"
 msgid "EFECTOS DE SONIDO"
 msgstr "SOUND EFFECTS"
 
 #. Key:	MetaSFXDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(739)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(739)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(758)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(758)
 msgctxt "VelmaraUI,MetaSFXDesc"
 msgid "Regula el volumen de impactos de espada, habilidades espectrales, voces y ambiente."
 msgstr "Adjusts the volume of sword impacts, spectral abilities, voices and ambience."
 
 #. Key:	MetaSFXQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(740)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(740)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(759)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(759)
 msgctxt "VelmaraUI,MetaSFXQuote"
 msgid "\"El chasquido del acero avisa antes que el golpe.\""
 msgstr "\"The clang of steel warns before the blow.\""
 
 #. Key:	OptUIVol
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(752)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(752)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(771)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(771)
 msgctxt "VelmaraUI,OptUIVol"
 msgid "INTERFAZ"
 msgstr "INTERFACE"
 
 #. Key:	MetaUITitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(759)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(759)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(778)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(778)
 msgctxt "VelmaraUI,MetaUITitle"
 msgid "INTERFAZ"
 msgstr "INTERFACE"
 
 #. Key:	MetaUIDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(760)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(760)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(779)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(779)
 msgctxt "VelmaraUI,MetaUIDesc"
 msgid "Controla el volumen de los sonidos de navegación, confirmaciones y alertas de interfaz."
 msgstr "Controls the volume of navigation sounds, confirmations and interface alerts."
 
 #. Key:	MetaUIQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(761)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(761)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(780)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(780)
 msgctxt "VelmaraUI,MetaUIQuote"
 msgid "\"Cada elección queda sellada.\""
 msgstr "\"Every choice is sealed.\""
 
 #. Key:	OptVibration
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(778)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(778)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(797)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(797)
 msgctxt "VelmaraUI,OptVibration"
 msgid "VIBRACIÓN DEL MANDO"
 msgstr "CONTROLLER VIBRATION"
 
 #. Key:	MetaVibTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(783)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(783)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(802)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(802)
 msgctxt "VelmaraUI,MetaVibTitle"
 msgid "VIBRACIÓN DEL MANDO"
 msgstr "CONTROLLER VIBRATION"
 
 #. Key:	MetaVibDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(784)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(784)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(803)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(803)
 msgctxt "VelmaraUI,MetaVibDesc"
 msgid "Habilita o desactiva la respuesta háptica del mando durante impactos, esquives y posesiones."
 msgstr "Enables or disables the controller's haptic feedback during impacts, dodges and possessions."
 
 #. Key:	MetaVibQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(785)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(785)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(804)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(804)
 msgctxt "VelmaraUI,MetaVibQuote"
 msgid "\"Siente el latido de cada golpe en tus manos.\""
 msgstr "\"Feel the heartbeat of every blow in your hands.\""
 
 #. Key:	OptCamAssist
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(797)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(797)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(816)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(816)
 msgctxt "VelmaraUI,OptCamAssist"
 msgid "ASISTENCIA DE CÁMARA"
 msgstr "CAMERA ASSIST"
 
 #. Key:	MetaCamTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(802)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(802)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(821)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(821)
 msgctxt "VelmaraUI,MetaCamTitle"
 msgid "ASISTENCIA DE CÁMARA"
 msgstr "CAMERA ASSIST"
 
 #. Key:	MetaCamDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(803)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(803)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(822)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(822)
 msgctxt "VelmaraUI,MetaCamDesc"
 msgid "Orienta suavemente la cámara hacia el enemigo objetivo durante los desplazamientos en combate."
 msgstr "Gently steers the camera toward the targeted enemy during movement in combat."
 
 #. Key:	MetaCamQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(804)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(804)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(823)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(823)
 msgctxt "VelmaraUI,MetaCamQuote"
 msgid "\"Nunca pierdas de vista a tu presa.\""
 msgstr "\"Never lose sight of your prey.\""
 
 #. Key:	OptMouseSens
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(821)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(821)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(840)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(840)
 msgctxt "VelmaraUI,OptMouseSens"
 msgid "SENSIBILIDAD DE RATÓN"
 msgstr "MOUSE SENSITIVITY"
 
 #. Key:	MetaMouseTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(828)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(828)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(847)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(847)
 msgctxt "VelmaraUI,MetaMouseTitle"
 msgid "SENSIBILIDAD DE RATÓN"
 msgstr "MOUSE SENSITIVITY"
 
 #. Key:	MetaMouseDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(829)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(829)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(848)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(848)
 msgctxt "VelmaraUI,MetaMouseDesc"
 msgid "Velocidad de giro de la cámara al jugar con ratón y teclado. Se aplica al instante."
 msgstr "Camera turn speed when playing with mouse and keyboard. Applied instantly."
 
 #. Key:	MetaMouseQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(830)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(830)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(849)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(849)
 msgctxt "VelmaraUI,MetaMouseQuote"
 msgid "\"Un giro ágil decide quién golpea primero.\""
 msgstr "\"A swift turn decides who strikes first.\""
 
 #. Key:	OptPadSens
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(842)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(842)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(861)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(861)
 msgctxt "VelmaraUI,OptPadSens"
 msgid "SENSIBILIDAD DE MANDO"
 msgstr "CONTROLLER SENSITIVITY"
 
 #. Key:	MetaPadTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(849)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(849)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(868)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(868)
 msgctxt "VelmaraUI,MetaPadTitle"
 msgid "SENSIBILIDAD DE MANDO"
 msgstr "CONTROLLER SENSITIVITY"
 
 #. Key:	MetaPadDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(850)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(850)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(869)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(869)
 msgctxt "VelmaraUI,MetaPadDesc"
 msgid "Velocidad de rotación de la cámara al utilizar el stick derecho del mando."
 msgstr "Camera rotation speed when using the controller's right stick."
 
 #. Key:	MetaPadQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(851)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(851)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(870)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(870)
 msgctxt "VelmaraUI,MetaPadQuote"
 msgid "\"Domina el ritmo de la cacería.\""
 msgstr "\"Master the rhythm of the hunt.\""
 
 #. Key:	OptNo
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(862)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(862)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(881)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(881)
 msgctxt "VelmaraUI,OptNo"
 msgid "NO"
 msgstr "NO"
 
 #. Key:	OptYes
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(863)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(863)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(882)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(882)
 msgctxt "VelmaraUI,OptYes"
 msgid "SÍ"
 msgstr "YES"
 
 #. Key:	OptInvertY
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(867)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(867)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(886)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(886)
 msgctxt "VelmaraUI,OptInvertY"
 msgid "INVERTIR EJE VERTICAL"
 msgstr "INVERT VERTICAL AXIS"
 
 #. Key:	MetaInvTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(872)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(872)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(891)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(891)
 msgctxt "VelmaraUI,MetaInvTitle"
 msgid "INVERTIR EJE VERTICAL"
 msgstr "INVERT VERTICAL AXIS"
 
 #. Key:	MetaInvDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(873)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(873)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(892)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(892)
 msgctxt "VelmaraUI,MetaInvDesc"
 msgid "Invierte la dirección vertical (arriba / abajo) del control de cámara."
 msgstr "Inverts the vertical direction (up / down) of the camera control."
 
 #. Key:	MetaInvQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(874)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(874)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(893)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(893)
 msgctxt "VelmaraUI,MetaInvQuote"
 msgid "\"El cielo y el abismo intercambian lugar.\""
 msgstr "\"Sky and abyss trade places.\""
 
 #. Key:	BindingsTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(885)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(885)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(904)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(904)
 msgctxt "VelmaraUI,BindingsTitle"
 msgid "ASIGNACIÓN DE CONTROLES"
 msgstr "CONTROL BINDINGS"
 
 #. Key:	CtrlAttack
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(916)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(916)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(935)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(935)
 msgctxt "VelmaraUI,CtrlAttack"
 msgid "ATAQUE"
 msgstr "ATTACK"
 
 #. Key:	CtrlAttackKBM
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(916)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(916)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(935)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(935)
 msgctxt "VelmaraUI,CtrlAttackKBM"
 msgid "CLIC IZQ"
 msgstr "LEFT CLICK"
 
 #. Key:	CtrlAttackPad
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(916)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(916)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(935)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(935)
 msgctxt "VelmaraUI,CtrlAttackPad"
 msgid "X / CUADRADO"
 msgstr "X / SQUARE"
 
 #. Key:	CtrlAbility1
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(917)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(917)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(936)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(936)
 msgctxt "VelmaraUI,CtrlAbility1"
 msgid "HABILIDAD 1 (MODO ESPECTRAL)"
 msgstr "ABILITY 1 (SPECTRAL MODE)"
 
 #. Key:	CtrlAbility2
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(918)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(918)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(937)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(937)
 msgctxt "VelmaraUI,CtrlAbility2"
 msgid "HABILIDAD 2 (POSEER)"
 msgstr "ABILITY 2 (POSSESS)"
 
 #. Key:	CtrlAbility3
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(919)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(919)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(938)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(938)
 msgctxt "VelmaraUI,CtrlAbility3"
 msgid "HABILIDAD 3 (BLOQUEO)"
 msgstr "ABILITY 3 (BLOCK)"
 
 #. Key:	CtrlAbility3KBM
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(919)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(919)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(938)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(938)
 msgctxt "VelmaraUI,CtrlAbility3KBM"
 msgid "3 / CLIC DER"
 msgstr "3 / RIGHT CLICK"
 
 #. Key:	CtrlAbility4
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(920)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(920)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(939)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(939)
 msgctxt "VelmaraUI,CtrlAbility4"
 msgid "HABILIDAD 4"
 msgstr "ABILITY 4"
 
 #. Key:	CtrlSwapWeapon
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(921)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(921)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(940)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(940)
 msgctxt "VelmaraUI,CtrlSwapWeapon"
 msgid "CAMBIAR ARMA"
 msgstr "SWITCH WEAPON"
 
 #. Key:	CtrlSwapWeaponKBM
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(921)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(921)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(940)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(940)
 msgctxt "VelmaraUI,CtrlSwapWeaponKBM"
 msgid "TAB / RUEDA"
 msgstr "TAB / WHEEL"
 
 #. Key:	CtrlSwapWeaponPad
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(921)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(921)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(940)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(940)
 msgctxt "VelmaraUI,CtrlSwapWeaponPad"
 msgid "CRUCETA DER"
 msgstr "D-PAD RIGHT"
 
 #. Key:	CtrlDodge
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(922)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(922)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(941)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(941)
 msgctxt "VelmaraUI,CtrlDodge"
 msgid "ESQUIVAR"
 msgstr "DODGE"
 
 #. Key:	CtrlDodgeKBM
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(922)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(922)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(941)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(941)
 msgctxt "VelmaraUI,CtrlDodgeKBM"
 msgid "SHIFT / ESPACIO"
 msgstr "SHIFT / SPACE"
 
 #. Key:	CtrlDodgePad
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(922)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(922)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(941)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(941)
 msgctxt "VelmaraUI,CtrlDodgePad"
 msgid "B / CÍRCULO"
 msgstr "B / CIRCLE"
 
 #. Key:	CtrlLockOn
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(923)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(923)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(942)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(942)
 msgctxt "VelmaraUI,CtrlLockOn"
 msgid "FIJAR OBJETIVO"
 msgstr "LOCK ON"
 
 #. Key:	CtrlLockOnKBM
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(923)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(923)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(942)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(942)
 msgctxt "VelmaraUI,CtrlLockOnKBM"
 msgid "CLIC MEDIO"
 msgstr "MIDDLE CLICK"
 
 #. Key:	CtrlInteract
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(924)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(924)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(943)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(943)
 msgctxt "VelmaraUI,CtrlInteract"
 msgid "INTERACTUAR"
 msgstr "INTERACT"
 
 #. Key:	CtrlInteractPad
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(924)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(924)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(943)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(943)
 msgctxt "VelmaraUI,CtrlInteractPad"
 msgid "A / CRUZ"
 msgstr "A / CROSS"
 
 #. Key:	CtrlInventory
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(925)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(925)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(944)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(944)
 msgctxt "VelmaraUI,CtrlInventory"
 msgid "INVENTARIO"
 msgstr "INVENTORY"
 
 #. Key:	CtrlPause
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(926)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(926)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(945)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(945)
 msgctxt "VelmaraUI,CtrlPause"
 msgid "PAUSA"
 msgstr "PAUSE"
-
-#. Key:	OptSubOff
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(983)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(983)
-msgctxt "VelmaraUI,OptSubOff"
-msgid "DESACTIVADOS"
-msgstr "DISABLED"
-
-#. Key:	OptSubOn
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(984)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(984)
-msgctxt "VelmaraUI,OptSubOn"
-msgid "ACTIVADOS"
-msgstr "ENABLED"
-
-#. Key:	OptSubtitles
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(988)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(988)
-msgctxt "VelmaraUI,OptSubtitles"
-msgid "SUBTÍTULOS"
-msgstr "SUBTITLES"
-
-#. Key:	MetaSubTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(993)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(993)
-msgctxt "VelmaraUI,MetaSubTitle"
-msgid "SUBTÍTULOS"
-msgstr "SUBTITLES"
-
-#. Key:	MetaSubDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(994)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(994)
-msgctxt "VelmaraUI,MetaSubDesc"
-msgid "Muestra subtítulos de diálogos y narración sobre una banda oscura legible en la parte inferior."
-msgstr "Displays dialogue and narration subtitles over a legible dark band at the bottom."
-
-#. Key:	MetaSubQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(995)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(995)
-msgctxt "VelmaraUI,MetaSubQuote"
-msgid "\"Ningún susurro debe perderse en el viento.\""
-msgstr "\"No whisper should be lost in the wind.\""
 
 #. Key:	ShopErrNoBlood
 #. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraShopMenuWidget.cpp(1003)

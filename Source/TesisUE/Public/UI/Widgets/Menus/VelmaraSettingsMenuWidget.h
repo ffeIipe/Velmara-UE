@@ -152,6 +152,9 @@ private:
 	TObjectPtr<UVelmaraSettingCarouselRow> VibrationRow;
 
 	UPROPERTY(Transient)
+	TObjectPtr<UVelmaraSettingCarouselRow> ShowFpsRow;
+
+	UPROPERTY(Transient)
 	TObjectPtr<UVelmaraSettingCarouselRow> CameraAssistRow;
 
 	UPROPERTY(Transient)

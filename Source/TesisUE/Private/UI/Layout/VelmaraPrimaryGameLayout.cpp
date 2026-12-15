@@ -10,6 +10,8 @@
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
 #include "Components/SizeBox.h"
+#include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
@@ -20,10 +22,14 @@
 #include "HUD/PlayerMainWidget.h"
 #include "Input/CommonUIActionRouterBase.h"
 #include "Kismet/GameplayStatics.h"
+#include "SceneEvents/VelmaraGameInstance.h"
 #include "Slate/SGameLayerManager.h"
 #include "UI/Style/VelmaraUITheme.h"
 #include "UI/Widgets/HUD/VelmaraTutorialToastWidget.h"
 #include "UI/Widgets/HUD/VelmaraWorldPromptsWidget.h"
+
+extern ENGINE_API float GAverageFPS;
+extern ENGINE_API float GAverageMS;
 
 TMap<TWeakObjectPtr<ULocalPlayer>, TWeakObjectPtr<UVelmaraPrimaryGameLayout>> UVelmaraPrimaryGameLayout::ActiveLayouts;
 
@@ -186,6 +192,88 @@ void UVelmaraPrimaryGameLayout::BuildLayoutTree()
 		ModalSlot->SetHorizontalAlignment(HAlign_Fill);
 		ModalSlot->SetVerticalAlignment(VAlign_Fill);
 	}
+
+	BuildFPSCounter(RootOverlay);
+}
+
+void UVelmaraPrimaryGameLayout::BuildFPSCounter(UOverlay* RootOverlay)
+{
+	FPSCounter = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("FPSCounter"));
+	FPSCounter->SetVisibility(ESlateVisibility::Collapsed);
+	FPSCounter->SetPadding(FMargin(48.0f, 4.0f, 18.0f, 4.0f));
+	FPSCounter->SetBrush(FVelmaraUITheme::MakeImageBrush(
+		FVelmaraUITheme::LoadTexture(VelmaraUIPaths::GradHFadeRightToLeft),
+		FVector2D(160.0f, 8.0f),
+		FVelmaraUITheme::Void(0.88f)));
+
+	UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("FPSRow"));
+	FPSCounter->SetContent(Row);
+
+	USizeBox* DiamondSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("FPSDiamondSize"));
+	DiamondSize->SetWidthOverride(10.0f);
+	DiamondSize->SetHeightOverride(10.0f);
+	UImage* Diamond = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("FPSDiamond"));
+	Diamond->SetBrush(FVelmaraUITheme::MakeImageBrush(
+		FVelmaraUITheme::LoadTexture(VelmaraUIPaths::MarkerDiamondSolid),
+		FVector2D(10.0f, 10.0f),
+		FVelmaraUITheme::BloodBright()));
+	DiamondSize->SetContent(Diamond);
+	if (UHorizontalBoxSlot* DiamondSlot = Row->AddChildToHorizontalBox(DiamondSize))
+	{
+		DiamondSlot->SetVerticalAlignment(VAlign_Center);
+		DiamondSlot->SetPadding(FMargin(0.0f, 0.0f, 10.0f, 0.0f));
+	}
+
+	UVerticalBox* Values = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("FPSValues"));
+	if (UHorizontalBoxSlot* ValuesSlot = Row->AddChildToHorizontalBox(Values))
+	{
+		ValuesSlot->SetVerticalAlignment(VAlign_Center);
+	}
+
+	FPSValueText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("FPSValueText"));
+	FPSValueText->SetFont(FVelmaraUITheme::GetDisplayFont(17, 160));
+	FPSValueText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::Bone()));
+	Values->AddChildToVerticalBox(FPSValueText)->SetHorizontalAlignment(HAlign_Right);
+
+	FrameTimeText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("FrameTimeText"));
+	FrameTimeText->SetFont(FVelmaraUITheme::GetDisplayFont(11, 120));
+	FrameTimeText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::BoneMuted()));
+	Values->AddChildToVerticalBox(FrameTimeText)->SetHorizontalAlignment(HAlign_Right);
+
+	if (UOverlaySlot* CounterSlot = RootOverlay->AddChildToOverlay(FPSCounter))
+	{
+		CounterSlot->SetHorizontalAlignment(HAlign_Right);
+		CounterSlot->SetVerticalAlignment(VAlign_Top);
+		CounterSlot->SetPadding(FMargin(0.0f, 8.0f, 0.0f, 0.0f));
+	}
+}
+
+void UVelmaraPrimaryGameLayout::UpdateFPSCounter(const float DeltaTime)
+{
+	const UVelmaraGameInstance* GI = Cast<UVelmaraGameInstance>(GetGameInstance());
+	if (!FPSCounter || !GI || !GI->IsShowFPSEnabled())
+	{
+		if (FPSCounter)
+		{
+			FPSCounter->SetVisibility(ESlateVisibility::Collapsed);
+		}
+		FPSRefreshRemainingSeconds = 0.0f;
+		return;
+	}
+
+	FPSCounter->SetVisibility(ESlateVisibility::HitTestInvisible);
+	FPSRefreshRemainingSeconds -= DeltaTime;
+	if (FPSRefreshRemainingSeconds > 0.0f)
+	{
+		return;
+	}
+	FPSRefreshRemainingSeconds = 0.25f;
+
+	FNumberFormattingOptions FrameTimeFormat;
+	FrameTimeFormat.MinimumFractionalDigits = 1;
+	FrameTimeFormat.MaximumFractionalDigits = 1;
+	FPSValueText->SetText(FText::Format(INVTEXT("{0} FPS"), FText::AsNumber(FMath::RoundToInt(GAverageFPS))));
+	FrameTimeText->SetText(FText::Format(INVTEXT("{0} ms"), FText::AsNumber(GAverageMS, &FrameTimeFormat)));
 }
 
 void UVelmaraPrimaryGameLayout::NativeConstruct()
@@ -237,6 +325,7 @@ void UVelmaraPrimaryGameLayout::NativeTick(const FGeometry& MyGeometry, float In
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
 	UpdateCinematicHUDFade(InDeltaTime);
+	UpdateFPSCounter(InDeltaTime);
 
 	if (NotificationRemainingSeconds > 0.0f && NotificationBanner)
 	{

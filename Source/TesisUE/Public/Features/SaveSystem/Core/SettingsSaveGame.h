@@ -52,6 +52,9 @@ public:
 	bool bLumenEnabled = true;
 
 	UPROPERTY(VisibleAnywhere, Category = "Settings|Graphics")
+	bool bShowFPS = false;
+
+	UPROPERTY(VisibleAnywhere, Category = "Settings|Graphics")
 	int32 OverallQualityPreset = 2;
 
 	UPROPERTY(VisibleAnywhere, Category = "Settings|Audio")

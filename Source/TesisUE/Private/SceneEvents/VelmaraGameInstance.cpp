@@ -128,6 +128,7 @@ void UVelmaraGameInstance::SetDefaultGameSettings()
 		CurrentSettings->GlobalIlluminationQuality = 2;
 		CurrentSettings->ShadingQuality = 2;
 		CurrentSettings->bLumenEnabled = true;
+		CurrentSettings->bShowFPS = false;
 		CurrentSettings->FrameRateLimit = 60.0f;
 		CurrentSettings->GammaValue = 2.2f;
 
@@ -697,6 +698,16 @@ void UVelmaraGameInstance::SetCameraAssist(bool bEnabled)
 	}
 }
 
+void UVelmaraGameInstance::SetShowFPS(bool bEnabled)
+{
+	if (CurrentSettings)
+	{
+		CurrentSettings->bShowFPS = bEnabled;
+		SaveGameSettings();
+		OnSettingsChanged.Broadcast();
+	}
+}
+
 void UVelmaraGameInstance::SetSubtitlesEnabled(bool bEnabled)
 {
 	if (CurrentSettings)
@@ -841,6 +852,11 @@ bool UVelmaraGameInstance::IsVibrationEnabled() const
 bool UVelmaraGameInstance::IsCameraAssist() const
 {
 	return CurrentSettings ? CurrentSettings->bCameraAssist : false;
+}
+
+bool UVelmaraGameInstance::IsShowFPSEnabled() const
+{
+	return CurrentSettings && CurrentSettings->bShowFPS;
 }
 
 bool UVelmaraGameInstance::AreSubtitlesEnabled() const
