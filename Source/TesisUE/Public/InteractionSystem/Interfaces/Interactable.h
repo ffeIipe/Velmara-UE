@@ -18,5 +18,5 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	bool ExecuteInteraction(AActor* Interactor);
 
-	virtual FText GetInteractionText() const { return FText::FromString("Interact"); }
+	virtual FText GetInteractionText() const { return NSLOCTEXT("VelmaraUI", "InteractDefault", "Interactuar"); }
 };

@@ -11,6 +11,7 @@
 #include "GAS/VelmaraGameplayTags.h"
 #if !WITH_EDITOR
 #include "Internationalization/Internationalization.h"
+#include "Internationalization/TextLocalizationManager.h"
 #endif
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundClass.h"
@@ -373,13 +374,17 @@ void UVelmaraGameInstance::ApplyLanguageSetting()
 		CurrentSettings->LanguageCode = TargetCode;
 	}
 	ActiveGameLanguageCode = TargetCode;
-	OnGameLanguageChanged.Broadcast(ActiveGameLanguageCode);
-#if !WITH_EDITOR
-	if (bEnableGameLocalizationRuntime)
+#if WITH_EDITOR
+	if (GIsEditor)
+	{
+		FTextLocalizationManager::Get().EnableGameLocalizationPreview(ActiveGameLanguageCode);
+	}
+	else
+#endif
 	{
 		FInternationalization::Get().SetCurrentLanguage(ActiveGameLanguageCode);
 	}
-#endif
+	OnGameLanguageChanged.Broadcast(ActiveGameLanguageCode);
 }
 
 void UVelmaraGameInstance::ApplyStagedGraphicsSettings(const FVelmaraGraphicsSettingsSnapshot& Snapshot)

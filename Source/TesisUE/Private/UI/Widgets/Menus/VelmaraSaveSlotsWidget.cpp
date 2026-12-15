@@ -363,7 +363,7 @@ void UVelmaraSaveSlotsWidget::UpdateDetailPanel(int32 SlotIndex)
 		DetailTitleText->SetText(FVelmaraUITheme::FormatLevelDisplayName(Data.RawLevelName));
 		const FString DateText = Data.Timestamp.GetTicks() > 0
 			? Data.Timestamp.ToString(TEXT("%d/%m/%Y · %H:%M"))
-			: TEXT("Sin fecha");
+			: NSLOCTEXT("VelmaraUI", "SlotNoDate", "Sin fecha").ToString();
 		const FText ActionHint = (CurrentMode == ESaveSlotsMode::NewGame)
 			? NSLOCTEXT("VelmaraUI", "DetailOverwriteWarn", "Seleccionar esta ranura solicitará confirmación para sobrescribir la partida actual.")
 			: NSLOCTEXT("VelmaraUI", "DetailLoadHint", "Continúa la cacería desde el último punto guardado en esta ranura.");

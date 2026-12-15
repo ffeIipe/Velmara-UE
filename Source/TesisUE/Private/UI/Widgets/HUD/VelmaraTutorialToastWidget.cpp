@@ -1,4 +1,5 @@
 #include "UI/Widgets/HUD/VelmaraTutorialToastWidget.h"
+#include "Internationalization/TextLocalizationManager.h"
 #include "Blueprint/WidgetTree.h"
 #include "CommonInputSubsystem.h"
 #include "CommonRichTextBlock.h"
@@ -165,7 +166,7 @@ namespace
 		}
 		if (CleanId.Equals(TEXT("SPACE_Key"), ESearchCase::IgnoreCase))
 		{
-			return bGamepad ? TEXT("A") : TEXT("ESPACIO");
+			return bGamepad ? FString(TEXT("A")) : NSLOCTEXT("VelmaraUI", "KeySpace", "ESPACIO").ToString();
 		}
 		if (CleanId.Equals(TEXT("TAB_Key"), ESearchCase::IgnoreCase))
 		{
@@ -177,11 +178,11 @@ namespace
 		}
 		if (CleanId.Equals(TEXT("LMB_Key"), ESearchCase::IgnoreCase))
 		{
-			return bGamepad ? TEXT("X") : TEXT("CLIC IZQ");
+			return bGamepad ? FString(TEXT("X")) : NSLOCTEXT("VelmaraUI", "KeyLeftClick", "CLIC IZQ").ToString();
 		}
 		if (CleanId.Equals(TEXT("RMB_Key"), ESearchCase::IgnoreCase))
 		{
-			return bGamepad ? TEXT("LT") : TEXT("CLIC DER");
+			return bGamepad ? FString(TEXT("LT")) : NSLOCTEXT("VelmaraUI", "KeyRightClick", "CLIC DER").ToString();
 		}
 
 		if (CleanId.EndsWith(TEXT("_Key"), ESearchCase::IgnoreCase))
@@ -412,6 +413,7 @@ void UVelmaraTutorialToastWidget::NativeConstruct()
 			InputMethodHandle = InputSys->OnInputMethodChangedNative.AddUObject(this, &UVelmaraTutorialToastWidget::HandleInputMethodChanged);
 		}
 	}
+	TextRevisionHandle = FTextLocalizationManager::Get().OnTextRevisionChangedEvent.AddUObject(this, &UVelmaraTutorialToastWidget::RefreshShownPageText);
 	RefreshDismissHint();
 }
 
@@ -435,6 +437,8 @@ void UVelmaraTutorialToastWidget::NativeDestruct()
 			InputMethodHandle.Reset();
 		}
 	}
+	FTextLocalizationManager::Get().OnTextRevisionChangedEvent.Remove(TextRevisionHandle);
+	TextRevisionHandle.Reset();
 
 	Super::NativeDestruct();
 }
@@ -584,9 +588,11 @@ void UVelmaraTutorialToastWidget::RefreshDismissHint()
 	}
 
 	const bool bHasNext = ActivePages.IsValidIndex(CurrentPageIndex + 1);
-	const FString KeyLabel = bGamepad ? TEXT("[VIEW]") : TEXT("[TAB]");
-	const FString ActionLabel = bHasNext ? TEXT("SIGUIENTE") : TEXT("OCULTAR");
-	DismissHintText->SetText(FText::FromString(FString::Printf(TEXT("%s %s"), *KeyLabel, *ActionLabel)));
+	const FText KeyLabel = bGamepad ? INVTEXT("[VIEW]") : INVTEXT("[TAB]");
+	const FText ActionLabel = bHasNext
+		? NSLOCTEXT("VelmaraUI", "ToastHintNext", "SIGUIENTE")
+		: NSLOCTEXT("VelmaraUI", "ToastHintHide", "OCULTAR");
+	DismissHintText->SetText(FText::Format(INVTEXT("{0} {1}"), KeyLabel, ActionLabel));
 }
 
 FText UVelmaraTutorialToastWidget::FormatRichBodyForCurrentInput(const FText& RawBody) const
@@ -682,9 +688,9 @@ FText UVelmaraTutorialToastWidget::FormatRichBodyForCurrentInput(const FText& Ra
 	ReplaceToken(TEXT("{Interact}"), TEXT("E"), TEXT("A"));
 	ReplaceToken(TEXT("{Possess}"), TEXT("F"), TEXT("RB"));
 	ReplaceToken(TEXT("{Spectral}"), TEXT("Q"), TEXT("LB"));
-	ReplaceToken(TEXT("{Attack}"), TEXT("CLIC IZQ"), TEXT("X"));
+	ReplaceToken(TEXT("{Attack}"), *NSLOCTEXT("VelmaraUI", "KeyLeftClick", "CLIC IZQ").ToString(), TEXT("X"));
 	ReplaceToken(TEXT("{Dodge}"), TEXT("SHIFT"), TEXT("B"));
-	ReplaceToken(TEXT("{Jump}"), TEXT("ESPACIO"), TEXT("A"));
+	ReplaceToken(TEXT("{Jump}"), *NSLOCTEXT("VelmaraUI", "KeySpace", "ESPACIO").ToString(), TEXT("A"));
 	ReplaceToken(TEXT("{Inventory}"), TEXT("I"), TEXT("VIEW"));
 	ReplaceToken(TEXT("[E]"), TEXT("E"), TEXT("A"));
 	ReplaceToken(TEXT("[F]"), TEXT("F"), TEXT("RB"));
@@ -701,6 +707,11 @@ FText UVelmaraTutorialToastWidget::FormatRichBodyForCurrentInput(const FText& Ra
 }
 
 void UVelmaraTutorialToastWidget::HandleInputMethodChanged(ECommonInputType NewInputType)
+{
+	RefreshShownPageText();
+}
+
+void UVelmaraTutorialToastWidget::RefreshShownPageText()
 {
 	if (bShowingToast && ActivePages.IsValidIndex(CurrentPageIndex))
 	{

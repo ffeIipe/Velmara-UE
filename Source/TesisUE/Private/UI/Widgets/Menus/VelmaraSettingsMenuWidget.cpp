@@ -907,23 +907,23 @@ void UVelmaraSettingsMenuWidget::PopulateControlBindingsTable()
 
 	struct FControlBindingRowData
 	{
-		const TCHAR* ActionLabel;
-		const TCHAR* DefaultKBM;
-		const TCHAR* DefaultGamepad;
+		FText ActionLabel;
+		FText DefaultKBM;
+		FText DefaultGamepad;
 	};
 
 	const FControlBindingRowData Rows[] = {
-		{ TEXT("ATAQUE"), TEXT("CLIC IZQ"), TEXT("X / CUADRADO") },
-		{ TEXT("HABILIDAD 1 (MODO ESPECTRAL)"), TEXT("1 / Q"), TEXT("LB / L1") },
-		{ TEXT("HABILIDAD 2 (POSEER)"), TEXT("2 / F"), TEXT("RB / R1") },
-		{ TEXT("HABILIDAD 3 (BLOQUEO)"), TEXT("3 / CLIC DER"), TEXT("LT / L2") },
-		{ TEXT("HABILIDAD 4"), TEXT("4 / R"), TEXT("RT / R2") },
-		{ TEXT("CAMBIAR ARMA"), TEXT("TAB / RUEDA"), TEXT("CRUCETA DER") },
-		{ TEXT("ESQUIVAR"), TEXT("SHIFT / ESPACIO"), TEXT("B / CÍRCULO") },
-		{ TEXT("FIJAR OBJETIVO"), TEXT("CLIC MEDIO"), TEXT("R3") },
-		{ TEXT("INTERACTUAR"), TEXT("E"), TEXT("A / CRUZ") },
-		{ TEXT("INVENTARIO"), TEXT("I"), TEXT("SELECT / VIEW") },
-		{ TEXT("PAUSA"), TEXT("ESC"), TEXT("START / OPTIONS") }
+		{ NSLOCTEXT("VelmaraUI", "CtrlAttack", "ATAQUE"), NSLOCTEXT("VelmaraUI", "CtrlAttackKBM", "CLIC IZQ"), NSLOCTEXT("VelmaraUI", "CtrlAttackPad", "X / CUADRADO") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlAbility1", "HABILIDAD 1 (MODO ESPECTRAL)"), INVTEXT("1 / Q"), INVTEXT("LB / L1") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlAbility2", "HABILIDAD 2 (POSEER)"), INVTEXT("2 / F"), INVTEXT("RB / R1") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlAbility3", "HABILIDAD 3 (BLOQUEO)"), NSLOCTEXT("VelmaraUI", "CtrlAbility3KBM", "3 / CLIC DER"), INVTEXT("LT / L2") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlAbility4", "HABILIDAD 4"), INVTEXT("4 / R"), INVTEXT("RT / R2") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlSwapWeapon", "CAMBIAR ARMA"), NSLOCTEXT("VelmaraUI", "CtrlSwapWeaponKBM", "TAB / RUEDA"), NSLOCTEXT("VelmaraUI", "CtrlSwapWeaponPad", "CRUCETA DER") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlDodge", "ESQUIVAR"), NSLOCTEXT("VelmaraUI", "CtrlDodgeKBM", "SHIFT / ESPACIO"), NSLOCTEXT("VelmaraUI", "CtrlDodgePad", "B / CÍRCULO") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlLockOn", "FIJAR OBJETIVO"), NSLOCTEXT("VelmaraUI", "CtrlLockOnKBM", "CLIC MEDIO"), INVTEXT("R3") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlInteract", "INTERACTUAR"), INVTEXT("E"), NSLOCTEXT("VelmaraUI", "CtrlInteractPad", "A / CRUZ") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlInventory", "INVENTARIO"), INVTEXT("I"), INVTEXT("SELECT / VIEW") },
+		{ NSLOCTEXT("VelmaraUI", "CtrlPause", "PAUSA"), INVTEXT("ESC"), INVTEXT("START / OPTIONS") }
 	};
 
 	for (const FControlBindingRowData& Entry : Rows)
@@ -939,7 +939,7 @@ void UVelmaraSettingsMenuWidget::PopulateControlBindingsTable()
 		RowBorder->SetContent(RowGrid);
 
 		UCommonTextBlock* ActionText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass());
-		ActionText->SetText(FText::FromString(Entry.ActionLabel));
+		ActionText->SetText(Entry.ActionLabel);
 		ActionText->SetFont(FVelmaraUITheme::GetDisplayFont(15, 140));
 		ActionText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::Bone()));
 		if (UGridSlot* S0 = RowGrid->AddChildToGrid(ActionText, 0, 0))
@@ -948,7 +948,7 @@ void UVelmaraSettingsMenuWidget::PopulateControlBindingsTable()
 		}
 
 		UCommonTextBlock* KBMText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass());
-		KBMText->SetText(FText::FromString(Entry.DefaultKBM));
+		KBMText->SetText(Entry.DefaultKBM);
 		KBMText->SetFont(FVelmaraUITheme::GetDisplayFont(14, 120));
 		KBMText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::BoneMuted()));
 		KBMText->SetJustification(ETextJustify::Center);
@@ -959,7 +959,7 @@ void UVelmaraSettingsMenuWidget::PopulateControlBindingsTable()
 		}
 
 		UCommonTextBlock* PadText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass());
-		PadText->SetText(FText::FromString(Entry.DefaultGamepad));
+		PadText->SetText(Entry.DefaultGamepad);
 		PadText->SetFont(FVelmaraUITheme::GetDisplayFont(14, 120));
 		PadText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::Spectral()));
 		PadText->SetJustification(ETextJustify::Center);
@@ -1089,27 +1089,27 @@ void UVelmaraSettingsMenuWidget::BuildCreditsPage(UVerticalBox* PageBox)
 		SSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 20.0f));
 	}
 
-	auto AddCreditEntry = [&](const TCHAR* Role, const TCHAR* Detail)
+	auto AddCreditEntry = [&](const FText& Role, const FText& Detail)
 	{
 		UCommonTextBlock* RoleText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass());
-		RoleText->SetText(FText::FromString(Role));
+		RoleText->SetText(Role);
 		RoleText->SetFont(FVelmaraUITheme::GetDisplayFont(15, 190));
 		RoleText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::BloodBright()));
 		CreditVBox->AddChildToVerticalBox(RoleText)->SetPadding(FMargin(0.0f, 8.0f, 0.0f, 2.0f));
 
 		UCommonTextBlock* DetailText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass());
-		DetailText->SetText(FText::FromString(Detail));
+		DetailText->SetText(Detail);
 		DetailText->SetFont(FVelmaraUITheme::GetBodyFont(18, 0));
 		DetailText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::Bone()));
 		DetailText->SetAutoWrapText(true);
 		CreditVBox->AddChildToVerticalBox(DetailText)->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 10.0f));
 	};
 
-	AddCreditEntry(TEXT("DESARROLLO Y ARQUITECTURA C++"), TEXT("Equipo Velmara — Tesis Unreal Engine 5"));
-	AddCreditEntry(TEXT("SISTEMA DE COMBATE, IA Y GAS"), TEXT("Gameplay Ability System · Motion Warping · Posesión Espectral"));
-	AddCreditEntry(TEXT("AUDIO Y DISEÑO SONORO"), TEXT("MetaSounds · Audio Modulation (Buses y Mezclas Dinámicas)"));
-	AddCreditEntry(TEXT("INTERFAZ Y EXPERIENCIA DE USUARIO"), TEXT("Common UI · Common Input · Tipografías Forum & Cardo"));
-	AddCreditEntry(TEXT("MOTOR Y HERRAMIENTAS"), TEXT("Unreal Engine 5.5 · C++20 · Niagara · Lumen"));
+	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditDevRole", "DESARROLLO Y ARQUITECTURA C++"), NSLOCTEXT("VelmaraUI", "CreditDevDetail", "Equipo Velmara — Tesis Unreal Engine 5"));
+	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditCombatRole", "SISTEMA DE COMBATE, IA Y GAS"), NSLOCTEXT("VelmaraUI", "CreditCombatDetail", "Gameplay Ability System · Motion Warping · Posesión Espectral"));
+	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditAudioRole", "AUDIO Y DISEÑO SONORO"), NSLOCTEXT("VelmaraUI", "CreditAudioDetail", "MetaSounds · Audio Modulation (Buses y Mezclas Dinámicas)"));
+	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditUIRole", "INTERFAZ Y EXPERIENCIA DE USUARIO"), NSLOCTEXT("VelmaraUI", "CreditUIDetail", "Common UI · Common Input · Tipografías Forum & Cardo"));
+	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditEngineRole", "MOTOR Y HERRAMIENTAS"), INVTEXT("Unreal Engine 5.5 · C++20 · Niagara · Lumen"));
 
 	CategoryFirstFocusTargets[6] = CategoryButtons.IsValidIndex(6) ? CategoryButtons[6].Get() : nullptr;
 }

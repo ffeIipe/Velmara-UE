@@ -21,13 +21,13 @@ UAttributeTreeComponent::UAttributeTreeComponent()
 
 	AddDefaultUpgrade(AttributeTreeTags::Stat_Armor,
 		LOCTEXT("ArmorName", "Armadura"),
-		LOCTEXT("ArmorDesc", "Reduce el daño que recibís en cada golpe."),
+		LOCTEXT("ArmorDesc", "Reduce el daño que recibes en cada golpe."),
 		UVelmaraAttributeSet::GetArmorAttribute(), {0.f, 10.f, 25.f, 45.f, 70.f},
 		EAttributeUpgradeDisplay::Flat);
 
 	AddDefaultUpgrade(AttributeTreeTags::Stat_BaseDamage,
 		LOCTEXT("BaseDamageName", "Daño base"),
-		LOCTEXT("BaseDamageDesc", "Suma daño a cada golpe que asestás."),
+		LOCTEXT("BaseDamageDesc", "Suma daño a cada golpe que asestas."),
 		UVelmaraAttributeSet::GetBaseDamageAttribute(), {0.f, 2.f, 4.f, 7.f, 10.f},
 		EAttributeUpgradeDisplay::Flat);
 

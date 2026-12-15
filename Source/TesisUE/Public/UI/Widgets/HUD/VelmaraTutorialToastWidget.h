@@ -62,6 +62,7 @@ private:
 	void RefreshDismissHint();
 	FText FormatRichBodyForCurrentInput(const FText& RawBody) const;
 	void HandleInputMethodChanged(ECommonInputType NewInputType);
+	void RefreshShownPageText();
 
 	UPROPERTY(Transient)
 	TObjectPtr<USizeBox> ToastCardWrapper;
@@ -94,6 +95,7 @@ private:
 	float VisibilityAnimAlpha = 0.0f;
 	bool bShowingToast = false;
 	FDelegateHandle InputMethodHandle;
+	FDelegateHandle TextRevisionHandle;
 
 	static TMap<TWeakObjectPtr<ULocalPlayer>, TWeakObjectPtr<UVelmaraTutorialToastWidget>> ActiveToastWidgets;
 };

@@ -304,9 +304,6 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Settings|Language")
 	FOnGameLanguageChanged OnGameLanguageChanged;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Settings|Language")
-	bool bEnableGameLocalizationRuntime = false;
-
 	UFUNCTION(BlueprintCallable, Category = "Settings")
 	void SaveGameSettings();
 

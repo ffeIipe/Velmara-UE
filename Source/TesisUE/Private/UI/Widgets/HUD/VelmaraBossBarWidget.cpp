@@ -22,7 +22,7 @@ namespace
 UVelmaraBossBarWidget::UVelmaraBossBarWidget(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
-	BossName = NSLOCTEXT("VelmaraUI", "DefaultBossName", "Sinnaphya, The Fallen King");
+	BossName = NSLOCTEXT("VelmaraUI", "DefaultBossName", "Sinnaphya, el Rey Caído");
 }
 
 TSharedRef<SWidget> UVelmaraBossBarWidget::RebuildWidget()
