@@ -56,6 +56,8 @@ private:
 
 	void StartIfPlayerInside();
 	void FadeOutOver(float Seconds);
+	void ResumeAfterInterrupt();
+	void ArmDurationTimer();
 	bool IsMusicActive() const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Music")
@@ -65,6 +67,7 @@ private:
 	TObjectPtr<UAudioComponent> Audio;
 
 	TSet<TWeakObjectPtr<AActor>> ActiveSources;
+	TArray<TWeakObjectPtr<AMusicZone>> InterruptedZones;
 	FTimerHandle DurationTimer;
 	bool bPlaying = false;
 	bool bHasPlayed = false;

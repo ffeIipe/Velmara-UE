@@ -19,7 +19,9 @@ public:
 
 	virtual void OnRemovedFromInventory_Implementation() override;
 
-	virtual void Equip(); 
+	virtual void FellOutOfWorld(const UDamageType& DamageType) override;
+
+	virtual void Equip();
 
 	virtual void Holster();
 
@@ -36,6 +38,8 @@ public:
 	void SetDamageEffectSpec(const FGameplayEffectSpecHandle& InSpecHandle);
 	
 protected:
+	TWeakObjectPtr<AActor> LastHolder;
+
 	UPROPERTY()
 	TArray<FGameplayAbilitySpecHandle> GrantedAbilityHandles;
 	

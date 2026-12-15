@@ -90,6 +90,10 @@ void AMusicZone::StartMusic()
 		{
 			if (*It != this)
 			{
+				if (It->IsMusicActive())
+				{
+					InterruptedZones.AddUnique(*It);
+				}
 				It->FadeOutOver(MusicZone::InterruptFadeSeconds);
 			}
 		}
@@ -99,16 +103,38 @@ void AMusicZone::StartMusic()
 	bHasPlayed = true;
 	Audio->SetSound(Music);
 	Audio->FadeIn(FadeInSeconds);
+	ArmDurationTimer();
+}
 
+void AMusicZone::ArmDurationTimer()
+{
 	if (MaxDurationSeconds > 0.f)
 	{
 		GetWorldTimerManager().SetTimer(DurationTimer, this, &AMusicZone::StopMusic, MaxDurationSeconds, false);
 	}
 }
 
+void AMusicZone::ResumeAfterInterrupt()
+{
+	if (bPlaying) return;
+
+	bPlaying = true;
+	Audio->FadeIn(FadeInSeconds);
+	ArmDurationTimer();
+}
+
 void AMusicZone::StopMusic()
 {
 	FadeOutOver(FadeOutSeconds);
+
+	for (const TWeakObjectPtr<AMusicZone>& Zone : InterruptedZones)
+	{
+		if (Zone.IsValid())
+		{
+			Zone->ResumeAfterInterrupt();
+		}
+	}
+	InterruptedZones.Reset();
 }
 
 void AMusicZone::FadeOutOver(const float Seconds)

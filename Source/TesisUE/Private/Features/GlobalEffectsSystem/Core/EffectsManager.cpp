@@ -160,12 +160,7 @@ void UEffectsManager::UpdateSustainedCameraShake(const FGameplayTag EffectTag, c
 {
 	if (!Source || !bGameFeelEnabled) return;
 
-	if (SustainedShakeSources.IsEmpty())
-	{
-		SustainedShakeTag = EffectTag;
-	}
-
-	FSustainedShakeSource& Entry = SustainedShakeSources.FindOrAdd(Source);
+	FSustainedShakeSource& Entry = SustainedShakeChannels.FindOrAdd(EffectTag).Sources.FindOrAdd(Source);
 	Entry.Epicenter = Epicenter;
 	Entry.Progress = Progress;
 	UpdateActiveTickableEffectsStatus();
@@ -173,56 +168,67 @@ void UEffectsManager::UpdateSustainedCameraShake(const FGameplayTag EffectTag, c
 
 void UEffectsManager::EndSustainedCameraShake(const UObject* Source)
 {
-	SustainedShakeSources.Remove(Source);
+	for (TPair<FGameplayTag, FSustainedShakeChannel>& Channel : SustainedShakeChannels)
+	{
+		Channel.Value.Sources.Remove(Source);
+	}
 }
 
 void UEffectsManager::TickSustainedCameraShake()
 {
-	for (auto It = SustainedShakeSources.CreateIterator(); It; ++It)
-	{
-		if (!It.Key().IsValid())
-		{
-			It.RemoveCurrent();
-		}
-	}
-
 	APlayerCameraManager* CameraManager = GetPlayerCameraManager();
-	const FCameraShakeType* Config = Data ? Data->CameraShakes.Find(SustainedShakeTag) : nullptr;
 
-	if (SustainedShakeSources.IsEmpty() || !CameraManager || !Config || !Config->ShakeClass || !bGameFeelEnabled)
+	for (auto It = SustainedShakeChannels.CreateIterator(); It; ++It)
 	{
-		StopSustainedCameraShake();
-		return;
-	}
+		FSustainedShakeChannel& Channel = It.Value();
+		for (auto SourceIt = Channel.Sources.CreateIterator(); SourceIt; ++SourceIt)
+		{
+			if (!SourceIt.Key().IsValid())
+			{
+				SourceIt.RemoveCurrent();
+			}
+		}
 
-	float Scale = 0.0f;
-	for (const TPair<TWeakObjectPtr<const UObject>, FSustainedShakeSource>& Pair : SustainedShakeSources)
-	{
-		const float Progress = FMath::Clamp(Pair.Value.Progress, 0.0f, 1.0f);
-		const float Envelope = FMath::Clamp(FMath::Min(Progress, 1.0f - Progress) / Config->SustainedFadeFraction, 0.0f, 1.0f);
-		const float Attenuation = CalcRadialShakeScale(CameraManager->GetCameraLocation(), Pair.Value.Epicenter, Config->InnerRadius, Config->OuterRadius, Config->Falloff);
-		Scale = FMath::Max(Scale, Envelope * Attenuation);
-	}
+		const FCameraShakeType* Config = Data ? Data->CameraShakes.Find(It.Key()) : nullptr;
+		if (Channel.Sources.IsEmpty() || !CameraManager || !Config || !Config->ShakeClass || !bGameFeelEnabled)
+		{
+			StopSustainedChannel(Channel);
+			if (Channel.Sources.IsEmpty())
+			{
+				It.RemoveCurrent();
+			}
+			continue;
+		}
 
-	if (!SustainedShakeInstance.IsValid() || SustainedShakeInstance->IsFinished())
-	{
-		SustainedShakeInstance = CameraManager->StartCameraShake(Config->ShakeClass, Scale);
-	}
-	else
-	{
-		SustainedShakeInstance->ShakeScale = Scale;
+		float Scale = 0.0f;
+		for (const TPair<TWeakObjectPtr<const UObject>, FSustainedShakeSource>& Pair : Channel.Sources)
+		{
+			const float Progress = FMath::Clamp(Pair.Value.Progress, 0.0f, 1.0f);
+			const float Envelope = FMath::Clamp(FMath::Min(Progress, 1.0f - Progress) / Config->SustainedFadeFraction, 0.0f, 1.0f);
+			const float Attenuation = CalcRadialShakeScale(CameraManager->GetCameraLocation(), Pair.Value.Epicenter, Config->InnerRadius, Config->OuterRadius, Config->Falloff);
+			Scale = FMath::Max(Scale, Envelope * Attenuation);
+		}
+
+		if (!Channel.Instance.IsValid() || Channel.Instance->IsFinished())
+		{
+			Channel.Instance = CameraManager->StartCameraShake(Config->ShakeClass, Scale);
+		}
+		else
+		{
+			Channel.Instance->ShakeScale = Scale;
+		}
 	}
 }
 
-void UEffectsManager::StopSustainedCameraShake()
+void UEffectsManager::StopSustainedChannel(FSustainedShakeChannel& Channel)
 {
-	if (!SustainedShakeInstance.IsValid()) return;
+	if (!Channel.Instance.IsValid()) return;
 
 	if (APlayerCameraManager* CameraManager = GetPlayerCameraManager())
 	{
-		CameraManager->StopCameraShake(SustainedShakeInstance.Get(), false);
+		CameraManager->StopCameraShake(Channel.Instance.Get(), false);
 	}
-	SustainedShakeInstance.Reset();
+	Channel.Instance.Reset();
 }
 
 APlayerCameraManager* UEffectsManager::GetPlayerCameraManager() const
@@ -308,5 +314,5 @@ void UEffectsManager::TimeWarp(const FGameplayTag TimeWarpTag)
 void UEffectsManager::UpdateActiveTickableEffectsStatus()
 {
 	bHasActiveTickableEffects = TimeWarpEffectParams.bIsActive || HitStopEffectParams.bIsActive
-		|| !SustainedShakeSources.IsEmpty() || SustainedShakeInstance.IsValid();
+		|| !SustainedShakeChannels.IsEmpty();
 }

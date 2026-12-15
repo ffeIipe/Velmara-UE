@@ -77,11 +77,13 @@ private:
 		float Progress = 0.0f;
 	};
 
-	TMap<TWeakObjectPtr<const UObject>, FSustainedShakeSource> SustainedShakeSources;
+	struct FSustainedShakeChannel
+	{
+		TMap<TWeakObjectPtr<const UObject>, FSustainedShakeSource> Sources;
+		TWeakObjectPtr<UCameraShakeBase> Instance;
+	};
 
-	FGameplayTag SustainedShakeTag;
-
-	TWeakObjectPtr<UCameraShakeBase> SustainedShakeInstance;
+	TMap<FGameplayTag, FSustainedShakeChannel> SustainedShakeChannels;
 
 	bool bHasActiveTickableEffects;
 
@@ -89,7 +91,7 @@ private:
 
 	void TickSustainedCameraShake();
 
-	void StopSustainedCameraShake();
+	void StopSustainedChannel(FSustainedShakeChannel& Channel);
 
 	APlayerCameraManager* GetPlayerCameraManager() const;
 
