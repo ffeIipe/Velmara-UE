@@ -11,6 +11,7 @@ class UCommonActivatableWidgetStack;
 class UBorder;
 class UCommonTextBlock;
 class APlayerController;
+class UVelmaraWorldPromptsWidget;
 
 UCLASS()
 class TESISUE_API UVelmaraPrimaryGameLayout : public UCommonUserWidget
@@ -111,6 +112,11 @@ private:
 	void BuildLayoutTree();
 	void HandleDisplayedWidgetChanged(UCommonActivatableWidget* DisplayedWidget);
 	bool IsInteractiveMenuWidget(const UCommonActivatableWidget* Widget) const;
+	void UpdateCinematicHUDFade(float DeltaTime);
+	void ApplyGameplayHUDOpacity(float Opacity);
+
+	UPROPERTY(Transient)
+	TObjectPtr<UVelmaraWorldPromptsWidget> WorldPromptsLayer;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UOverlay> HUDLayer;
@@ -132,6 +138,7 @@ private:
 
 	float NotificationRemainingSeconds = 0.0f;
 	float NotificationTotalSeconds = 3.0f;
+	float GameplayHUDOpacity = 1.0f;
 
 	static TMap<TWeakObjectPtr<ULocalPlayer>, TWeakObjectPtr<UVelmaraPrimaryGameLayout>> ActiveLayouts;
 };

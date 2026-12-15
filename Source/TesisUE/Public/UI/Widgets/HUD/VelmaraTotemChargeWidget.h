@@ -15,6 +15,8 @@ class TESISUE_API UVelmaraTotemChargeWidget : public UUserWidget
 public:
 	void SetCharge(int32 CurrentCharge, int32 MaxCharge, bool bAnimate);
 
+	void SetRangeOpacity(float Opacity);
+
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;

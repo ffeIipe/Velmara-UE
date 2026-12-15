@@ -341,7 +341,6 @@ void UVelmaraWorldPromptsWidget::RefreshPromptTargets(APlayerController* PC)
 
 	const ACustomPlayerController* CustomPC = Cast<ACustomPlayerController>(PC);
 	const bool bPossessing = CustomPC && CustomPC->IsPossessing();
-	const FVector PawnLoc = Pawn->GetActorLocation();
 
 	const FString InteractKey = bUsingGamepad ? TEXT("A") : TEXT("E");
 	const FString BloodSuckKey = bUsingGamepad ? TEXT("RB") : TEXT("F");
@@ -404,53 +403,12 @@ void UVelmaraWorldPromptsWidget::RefreshPromptTargets(APlayerController* PC)
 
 		if (CustomPC)
 		{
-			const float MaxPossessDistSq = FMath::Square(FMath::Max(CustomPC->PossessionHoverTraceLength, 100.0f));
-
-			auto TryAddPossessTarget = [&](AActor* Candidate)
+			if (AActor* PossessTarget = CustomPC->FindBestPossessTarget())
 			{
-				if (!IsValid(Candidate) || FVector::DistSquared(Candidate->GetActorLocation(), PawnLoc) > MaxPossessDistSq)
-				{
-					return;
-				}
-				if (!CustomPC->CanPossessActor(Candidate))
-				{
-					return;
-				}
-				TArray<FVelmaraWorldPromptEntry>& Entries = TargetPrompts.FindOrAdd(Candidate);
-				for (const FVelmaraWorldPromptEntry& Existing : Entries)
-				{
-					if (Existing.Kind == EVelmaraWorldPromptKind::Possess)
-					{
-						return;
-					}
-				}
-				FVelmaraWorldPromptEntry& Entry = Entries.AddDefaulted_GetRef();
+				FVelmaraWorldPromptEntry& Entry = TargetPrompts.FindOrAdd(PossessTarget).AddDefaulted_GetRef();
 				Entry.Kind = EVelmaraWorldPromptKind::Possess;
 				Entry.KeyLabel = PossessKey;
 				Entry.ActionLabel = NSLOCTEXT("VelmaraUI", "PromptPossess", "POSEER");
-			};
-
-			if (const UBloodMarkSubsystem* BloodMarks = World->GetSubsystem<UBloodMarkSubsystem>())
-			{
-				TArray<AActor*> MarkedActors;
-				BloodMarks->GetMarkedActors(MarkedActors);
-				for (AActor* Candidate : MarkedActors)
-				{
-					TryAddPossessTarget(Candidate);
-				}
-			}
-
-			if (const UTotemSubsystem* TotemsSys = World->GetSubsystem<UTotemSubsystem>())
-			{
-				TArray<UTotemChargeComponent*> Totems;
-				TotemsSys->GetRegisteredTotems(Totems);
-				for (UTotemChargeComponent* TotemComp : Totems)
-				{
-					if (TotemComp)
-					{
-						TryAddPossessTarget(TotemComp->GetOwner());
-					}
-				}
 			}
 		}
 	}

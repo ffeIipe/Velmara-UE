@@ -11,6 +11,7 @@
 #include "Entities/Entity.h"
 #include "GameFramework/Character.h"
 #include "GameplayEffect.h"
+#include "InteractionSystem/InteractionAimLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
@@ -187,6 +188,7 @@ AEntity* UBloodSuckAbility::FindVictim(const AEntity* Self) const
 	{
 		AEntity* Candidate = Cast<AEntity>(Hit);
 		if (!Candidate || !Candidate->bCanBeBloodSucked || !BloodSuck::HasHealth(Candidate) || !Self->IsHostile(Candidate)) continue;
+		if (!UInteractionAimLibrary::IsActorAimed(Candidate, Self, GrabRange)) continue;
 
 		const float DistSq = FVector::DistSquared2D(Candidate->GetActorLocation(), Self->GetActorLocation());
 		if (DistSq < BestDistSq)

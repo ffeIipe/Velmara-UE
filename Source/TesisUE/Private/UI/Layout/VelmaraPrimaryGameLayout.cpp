@@ -1,4 +1,5 @@
 #include "UI/Layout/VelmaraPrimaryGameLayout.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Blueprint/WidgetTree.h"
 #include "CommonActivatableWidget.h"
 #include "CommonTextBlock.h"
@@ -9,12 +10,17 @@
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
 #include "Components/SizeBox.h"
+#include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "Engine/GameViewportClient.h"
 #include "GameFramework/PlayerController.h"
+#include "HUD/PaladinBossHealthBar.h"
+#include "HUD/PlayerMainWidget.h"
 #include "Input/CommonUIActionRouterBase.h"
 #include "Kismet/GameplayStatics.h"
+#include "Slate/SGameLayerManager.h"
 #include "UI/Style/VelmaraUITheme.h"
 #include "UI/Widgets/HUD/VelmaraTutorialToastWidget.h"
 #include "UI/Widgets/HUD/VelmaraWorldPromptsWidget.h"
@@ -100,9 +106,9 @@ void UVelmaraPrimaryGameLayout::BuildLayoutTree()
 	RootOverlay->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 	WidgetTree->RootWidget = RootOverlay;
 
-	UVelmaraWorldPromptsWidget* WorldPrompts = WidgetTree->ConstructWidget<UVelmaraWorldPromptsWidget>(UVelmaraWorldPromptsWidget::StaticClass(), TEXT("PrimaryWorldPromptsLayer"));
-	WorldPrompts->SetVisibility(ESlateVisibility::HitTestInvisible);
-	if (UOverlaySlot* PromptsSlot = RootOverlay->AddChildToOverlay(WorldPrompts))
+	WorldPromptsLayer = WidgetTree->ConstructWidget<UVelmaraWorldPromptsWidget>(UVelmaraWorldPromptsWidget::StaticClass(), TEXT("PrimaryWorldPromptsLayer"));
+	WorldPromptsLayer->SetVisibility(ESlateVisibility::HitTestInvisible);
+	if (UOverlaySlot* PromptsSlot = RootOverlay->AddChildToOverlay(WorldPromptsLayer))
 	{
 		PromptsSlot->SetHorizontalAlignment(HAlign_Fill);
 		PromptsSlot->SetVerticalAlignment(VAlign_Fill);
@@ -230,6 +236,8 @@ void UVelmaraPrimaryGameLayout::NativeTick(const FGeometry& MyGeometry, float In
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
+	UpdateCinematicHUDFade(InDeltaTime);
+
 	if (NotificationRemainingSeconds > 0.0f && NotificationBanner)
 	{
 		NotificationRemainingSeconds -= InDeltaTime;
@@ -242,6 +250,48 @@ void UVelmaraPrimaryGameLayout::NativeTick(const FGeometry& MyGeometry, float In
 		{
 			NotificationBanner->SetRenderOpacity(FMath::Clamp(NotificationRemainingSeconds / 0.35f, 0.0f, 1.0f));
 		}
+	}
+}
+
+void UVelmaraPrimaryGameLayout::UpdateCinematicHUDFade(const float DeltaTime)
+{
+	constexpr float FadeSeconds = 0.3f;
+	const APlayerController* PC = GetOwningPlayer();
+	const float TargetOpacity = PC && PC->bCinematicMode ? 0.0f : 1.0f;
+	if (GameplayHUDOpacity == 1.0f && TargetOpacity == 1.0f)
+	{
+		return;
+	}
+
+	GameplayHUDOpacity = FMath::FInterpConstantTo(GameplayHUDOpacity, TargetOpacity, DeltaTime, 1.0f / FadeSeconds);
+	ApplyGameplayHUDOpacity(GameplayHUDOpacity);
+}
+
+void UVelmaraPrimaryGameLayout::ApplyGameplayHUDOpacity(const float Opacity)
+{
+	for (UWidget* Layer : { static_cast<UWidget*>(WorldPromptsLayer), static_cast<UWidget*>(HUDLayer), static_cast<UWidget*>(ToastLayer) })
+	{
+		if (Layer)
+		{
+			Layer->SetRenderOpacity(Opacity);
+		}
+	}
+
+	TArray<UUserWidget*> TopLevelWidgets;
+	UWidgetBlueprintLibrary::GetAllWidgetsOfClass(this, TopLevelWidgets, UUserWidget::StaticClass(), true);
+	for (UUserWidget* Widget : TopLevelWidgets)
+	{
+		if (Widget->IsA<UPlayerMainWidget>() || Widget->IsA<UPaladinBossHealthBar>())
+		{
+			Widget->SetRenderOpacity(Opacity);
+		}
+	}
+
+	const UGameViewportClient* Viewport = GetWorld() ? GetWorld()->GetGameViewport() : nullptr;
+	const TSharedPtr<IGameLayerManager> LayerManager = Viewport ? Viewport->GetGameLayerManager() : nullptr;
+	if (const TSharedPtr<IGameLayer> WidgetComponentLayer = LayerManager ? LayerManager->FindLayerForPlayer(GetOwningLocalPlayer(), TEXT("WidgetComponentScreenLayer")) : nullptr)
+	{
+		WidgetComponentLayer->AsWidget()->SetRenderOpacity(Opacity);
 	}
 }
 

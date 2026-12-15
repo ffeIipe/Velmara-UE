@@ -81,6 +81,8 @@ protected:
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Charge")
 	bool bRequiresCharge = true;
 
@@ -119,6 +121,12 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Visuals", meta = (EditCondition = "bShowChargeDiamonds"))
 	float ChargeDiamondsHeightOffset = 60.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Visuals", meta = (ClampMin = "0", Units = "cm", EditCondition = "bShowChargeDiamonds"))
+	float ChargeDiamondsVisibleRange = 1500.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Totem | Visuals", meta = (ClampMin = "0", Units = "cm", EditCondition = "bShowChargeDiamonds"))
+	float ChargeDiamondsFadeBand = 400.f;
 
 private:
 	void CreateChargeDiamonds();

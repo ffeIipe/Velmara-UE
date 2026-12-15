@@ -132,6 +132,14 @@ void UVelmaraTotemChargeWidget::SetCharge(int32 CurrentCharge, int32 MaxCharge, 
 	}
 }
 
+void UVelmaraTotemChargeWidget::SetRangeOpacity(float Opacity)
+{
+	if (PipRow)
+	{
+		PipRow->SetRenderOpacity(Opacity);
+	}
+}
+
 void UVelmaraTotemChargeWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);

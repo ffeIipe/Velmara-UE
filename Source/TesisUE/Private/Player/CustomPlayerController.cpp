@@ -1,4 +1,5 @@
 #include "Player/CustomPlayerController.h"
+#include "UI/Widgets/HUD/VelmaraPossessExitRingWidget.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
@@ -20,6 +21,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "Features/BossSystem/Subsystems/SunlightExposureSubsystem.h"
 #include "Features/TotemSystem/Core/TotemChargeComponent.h"
+#include "Features/TotemSystem/Subsystems/TotemSubsystem.h"
+#include "InteractionSystem/InteractionAimLibrary.h"
 #include "Subsystems/BloodMarkSubsystem.h"
 #include "GAS/VelmaraAbilityInputID.h"
 #include "GAS/VelmaraAttributeSet.h"
@@ -44,6 +47,15 @@ namespace
         const FGameplayAttribute HealthAttribute = UVelmaraAttributeSet::GetHealthAttribute();
         return ASC && ASC->HasAttributeSetForAttribute(HealthAttribute) && ASC->GetNumericAttribute(UVelmaraAttributeSet::GetMaxHealthAttribute()) > 0.f
             && ASC->GetNumericAttribute(HealthAttribute) <= 0.f;
+    }
+
+    void CancelBloodSuck(APawn* Host)
+    {
+        if (UAbilitySystemComponent* HostASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Host))
+        {
+            const FGameplayTagContainer BloodSuckTag(FGameplayTag::RequestGameplayTag(TEXT("Ability.BloodSuck")));
+            HostASC->CancelAbilities(&BloodSuckTag);
+        }
     }
 
     void CancelPendingPossessAbility(APawn* Host)
@@ -97,6 +109,7 @@ bool ACustomPlayerController::PerformPossession(APawn* NewPawn)
     if (!CanPossessActor(NewPawn)) return false;
 
     APawn* PreviousPawn = GetPawn();
+    CancelBloodSuck(PreviousPawn);
     if (!OriginalBody)
     {
         OriginalBody = PreviousPawn;
@@ -144,6 +157,7 @@ bool ACustomPlayerController::PerformPossession(APawn* NewPawn)
         HostAIController = NewPawnPreviousController;
         HostTeamId = NewPawnTeam;
         bEndingPossession = false;
+        EnsurePossessExitRingWidget();
         LastKnownHostLocation = NewPawn->GetActorLocation();
         bHasLastKnownHostLocation = true;
         GetWorldTimerManager().SetTimer(PossessionTickTimer, this, &ACustomPlayerController::TickPossession, PossessionTickInterval, true);
@@ -265,10 +279,55 @@ void ACustomPlayerController::TickPossession()
 
     if (bShouldEnd)
     {
-        bEndingPossession = true;
-        CancelPendingPossessAbility(GetPawn());
-        UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(GetPawn(), FGameplayTag::RequestGameplayTag(TEXT("Event.Posses.Return")), FGameplayEventData());
+        BeginEndingPossession();
     }
+}
+
+void ACustomPlayerController::BeginEndingPossession()
+{
+    bEndingPossession = true;
+    CancelPendingPossessAbility(GetPawn());
+    UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(GetPawn(), FGameplayTag::RequestGameplayTag(TEXT("Event.Posses.Return")), FGameplayEventData());
+}
+
+void ACustomPlayerController::StartPossessExitHold()
+{
+    if (!IsPossessing() || bEndingPossession) return;
+
+    PossessExitHoldStartTime = GetWorld()->GetTimeSeconds();
+    GetWorldTimerManager().SetTimer(PossessExitHoldTimer, [this]()
+    {
+        CancelPossessExitHold();
+        if (IsPossessing() && !bEndingPossession)
+        {
+            BeginEndingPossession();
+        }
+    }, PossessExitHoldDuration, false);
+}
+
+void ACustomPlayerController::CancelPossessExitHold()
+{
+    PossessExitHoldStartTime = -1.0;
+    GetWorldTimerManager().ClearTimer(PossessExitHoldTimer);
+}
+
+float ACustomPlayerController::GetPossessExitProgress() const
+{
+    if (PossessExitHoldStartTime < 0.0 || !IsPossessing() || bEndingPossession) return 0.f;
+
+    return FMath::Clamp(static_cast<float>(GetWorld()->GetTimeSeconds() - PossessExitHoldStartTime) / PossessExitHoldDuration, 0.f, 1.f);
+}
+
+void ACustomPlayerController::EnsurePossessExitRingWidget()
+{
+    if ((PossessExitRingWidget && PossessExitRingWidget->IsInViewport()) || !IsLocalController()) return;
+
+    PossessExitRingWidget = CreateWidget<UVelmaraPossessExitRingWidget>(this, UVelmaraPossessExitRingWidget::StaticClass());
+    if (!PossessExitRingWidget) return;
+
+    PossessExitRingWidget->SetTrackedController(this);
+    PossessExitRingWidget->SetVisibility(ESlateVisibility::Collapsed);
+    PossessExitRingWidget->AddToViewport(100);
 }
 
 bool ACustomPlayerController::IsPossessing() const
@@ -770,6 +829,46 @@ bool ACustomPlayerController::CanPossessActor(const AActor* Candidate) const
     return true;
 }
 
+AActor* ACustomPlayerController::FindBestPossessTarget() const
+{
+    const APawn* ControlledPawn = GetPawn();
+    const UWorld* World = GetWorld();
+    if (!ControlledPawn || !World) return nullptr;
+
+    TArray<AActor*> Candidates;
+    if (const UBloodMarkSubsystem* BloodMarks = World->GetSubsystem<UBloodMarkSubsystem>())
+    {
+        BloodMarks->GetMarkedActors(Candidates);
+    }
+    if (const UTotemSubsystem* Totems = World->GetSubsystem<UTotemSubsystem>())
+    {
+        TArray<UTotemChargeComponent*> TotemComponents;
+        Totems->GetRegisteredTotems(TotemComponents);
+        for (const UTotemChargeComponent* TotemComponent : TotemComponents)
+        {
+            if (TotemComponent) Candidates.AddUnique(TotemComponent->GetOwner());
+        }
+    }
+
+    const FVector PawnLocation = ControlledPawn->GetActorLocation();
+    const float MaxRange = FMath::Max(PossessionHoverTraceLength, 100.0f);
+    AActor* Best = nullptr;
+    float BestDistSq = TNumericLimits<float>::Max();
+    for (AActor* Candidate : Candidates)
+    {
+        if (!IsValid(Candidate) || !CanPossessActor(Candidate)) continue;
+        if (!UInteractionAimLibrary::IsActorAimed(Candidate, ControlledPawn, MaxRange)) continue;
+
+        const float DistSq = FVector::DistSquared(Candidate->GetActorLocation(), PawnLocation);
+        if (DistSq < BestDistSq && DistSq <= FMath::Square(MaxRange))
+        {
+            BestDistSq = DistSq;
+            Best = Candidate;
+        }
+    }
+    return Best;
+}
+
 void ACustomPlayerController::TickPossessionHover()
 {
     UWorld* World = GetWorld();
@@ -1058,6 +1157,12 @@ const UInputAction* ACustomPlayerController::GetAbilityInputAction(const EVelmar
 
 void ACustomPlayerController::AbilityInputTagPressed(EVelmaraAbilityInputID InputId)
 {
+    if (InputId == EVelmaraAbilityInputID::Possess)
+    {
+        StartPossessExitHold();
+    }
+
+    if (bCinematicMode) return;
     if (InputId != EVelmaraAbilityInputID::Possess && GetWorldTimerManager().IsTimerActive(HostPainTimer)) return;
 
     if (APawn* ControlledPawn = GetPawn())
@@ -1077,6 +1182,11 @@ void ACustomPlayerController::AbilityInputTagPressed(EVelmaraAbilityInputID Inpu
 
 void ACustomPlayerController::AbilityInputTagReleased(EVelmaraAbilityInputID InputId)
 {
+    if (InputId == EVelmaraAbilityInputID::Possess)
+    {
+        CancelPossessExitHold();
+    }
+
     if (APawn* ControlledPawn = GetPawn())
     {
         if (IAbilitySystemInterface* ASI = Cast<IAbilitySystemInterface>(ControlledPawn))
@@ -1134,6 +1244,16 @@ void ACustomPlayerController::AddPitchInput(float Val)
         }
     }
     Super::AddPitchInput(Val * Scale);
+}
+
+bool ACustomPlayerController::IsMoveInputIgnored() const
+{
+    return bCinematicMode || Super::IsMoveInputIgnored();
+}
+
+bool ACustomPlayerController::IsLookInputIgnored() const
+{
+    return bCinematicMode || Super::IsLookInputIgnored();
 }
 
 void ACustomPlayerController::TogglePauseMenu()

@@ -13,6 +13,11 @@
 void UInteractionAimLibrary::GetInteractionTrace(const APawn* Pawn, FVector& Start, FVector& End, float& TraceRadius)
 {
 	TraceRadius = Radius;
+	GetAimTrace(Pawn, Range, Start, End);
+}
+
+void UInteractionAimLibrary::GetAimTrace(const APawn* Pawn, const float AimRange, FVector& Start, FVector& End)
+{
 	Start = End = FVector::ZeroVector;
 	if (!Pawn) return;
 
@@ -30,20 +35,19 @@ void UInteractionAimLibrary::GetInteractionTrace(const APawn* Pawn, FVector& Sta
 	const FVector Forward = EyeRotation.Vector();
 	const float DepthToPawn = FMath::Max(0.0f, FVector::DotProduct(Pawn->GetActorLocation() - EyeLocation, Forward));
 	Start = EyeLocation + Forward * DepthToPawn;
-	End = Start + Forward * Range;
+	End = Start + Forward * AimRange;
 }
 
-bool UInteractionAimLibrary::IsActorAimed(const AActor* Actor, const APawn* Pawn)
+bool UInteractionAimLibrary::IsActorAimed(const AActor* Actor, const APawn* Pawn, const float AimRange)
 {
 	if (!Actor || !Pawn) return false;
 
 	FVector Start, End;
-	float TraceRadius;
-	GetInteractionTrace(Pawn, Start, End, TraceRadius);
+	GetAimTrace(Pawn, AimRange, Start, End);
 
 	const FBox Bounds = Actor->GetComponentsBoundingBox();
 	const FVector ClosestOnRay = FMath::ClosestPointOnSegment(Bounds.GetCenter(), Start, End);
-	return Bounds.ComputeSquaredDistanceToPoint(ClosestOnRay) <= FMath::Square(TraceRadius);
+	return Bounds.ComputeSquaredDistanceToPoint(ClosestOnRay) <= FMath::Square(Radius);
 }
 
 AActor* UInteractionAimLibrary::FindBestInteractable(const APawn* Pawn, const float SearchRange)

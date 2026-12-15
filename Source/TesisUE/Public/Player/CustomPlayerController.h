@@ -37,7 +37,11 @@ public:
 	virtual void AddYawInput(float Val) override;
 
 	virtual void AddPitchInput(float Val) override;
-	
+
+	virtual bool IsMoveInputIgnored() const override;
+
+	virtual bool IsLookInputIgnored() const override;
+
 	UPROPERTY(BlueprintReadOnly)
 	class APlayerMainHUD* PlayerMainHUD;
 
@@ -55,8 +59,17 @@ public:
 	UFUNCTION(BlueprintPure, Category = "GAS|Possession")
 	bool CanPossessActor(const AActor* Candidate) const;
 
+	UFUNCTION(BlueprintCallable, Category = "GAS|Possession")
+	AActor* FindBestPossessTarget() const;
+
 	UFUNCTION(BlueprintPure, Category = "Possession")
 	bool IsOriginalBodyProtected() const;
+
+	UFUNCTION(BlueprintPure, Category = "Possession")
+	float GetPossessExitProgress() const;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Possession", meta = (ClampMin = "0.05"))
+	float PossessExitHoldDuration = 0.5f;
 
 	UFUNCTION(BlueprintPure, Category = "Possession")
 	bool IsPossessedHost(const AActor* Candidate) const;
@@ -183,6 +196,14 @@ private:
 
 	void TickPossession();
 
+	void BeginEndingPossession();
+
+	void StartPossessExitHold();
+
+	void CancelPossessExitHold();
+
+	void EnsurePossessExitRingWidget();
+
 	void ProtectOriginalBody();
 
 	void RestoreOriginalBody(APawn* ReferenceHost);
@@ -214,6 +235,12 @@ private:
 
 	TArray<TWeakObjectPtr<AActor>> AttachedActorsHiddenByPossession;
 	bool bEndingPossession = false;
+
+	FTimerHandle PossessExitHoldTimer;
+	double PossessExitHoldStartTime = -1.0;
+
+	UPROPERTY(Transient)
+	TObjectPtr<class UVelmaraPossessExitRingWidget> PossessExitRingWidget;
 
 	UPROPERTY()
 	UUserWidget* CurrentPauseMenuInstance;

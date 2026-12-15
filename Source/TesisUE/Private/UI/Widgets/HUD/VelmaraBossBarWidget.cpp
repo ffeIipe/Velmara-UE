@@ -13,10 +13,16 @@
 #include "Components/VerticalBoxSlot.h"
 #include "UI/Style/VelmaraUITheme.h"
 
+namespace
+{
+	constexpr float BossBarBodyWidth = 1050.0f;
+	constexpr float BossBarBodyHeight = 50.0f;
+}
+
 UVelmaraBossBarWidget::UVelmaraBossBarWidget(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
-	BossName = NSLOCTEXT("VelmaraUI", "DefaultBossName", "EL PALADÍN CONSAGRADO");
+	BossName = NSLOCTEXT("VelmaraUI", "DefaultBossName", "Sinnaphya, The Fallen King");
 }
 
 TSharedRef<SWidget> UVelmaraBossBarWidget::RebuildWidget()
@@ -136,17 +142,17 @@ void UVelmaraBossBarWidget::BuildBossBarTree()
 
 	USizeBox* BodySize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("BossBarBodySize"));
 	BodySize->SetWidthOverride(1050.0f);
-	BodySize->SetHeightOverride(20.0f);
+	BodySize->SetHeightOverride(BossBarBodyHeight);
 	UOverlay* BodyOverlay = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass(), TEXT("BossBarBodyOverlay"));
 	BodySize->SetContent(BodyOverlay);
 
-	UBorder* TrackBg = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BossBarTrackBg"));
-	TrackBg->SetBrush(FVelmaraUITheme::MakeSolidBrush(FVelmaraUITheme::Charcoal(0.88f)));
+	UImage* TrackBg = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("BossBarTrackBg"));
+	TrackBg->SetBrush(FVelmaraUITheme::MakeImageBrush(FVelmaraUITheme::LoadTexture(VelmaraUIPaths::BarBossFillMask), FVector2D(BossBarBodyWidth, BossBarBodyHeight), FVelmaraUITheme::Charcoal(0.88f)));
 	if (UOverlaySlot* BgSlot = BodyOverlay->AddChildToOverlay(TrackBg))
 	{
 		BgSlot->SetHorizontalAlignment(HAlign_Fill);
 		BgSlot->SetVerticalAlignment(VAlign_Fill);
-		BgSlot->SetPadding(FMargin(2.0f));
+		BgSlot->SetPadding(FMargin(0.0f));
 	}
 
 	UTexture2D* FillTex = FVelmaraUITheme::LoadTexture(VelmaraUIPaths::BarBossFillMask);
@@ -156,7 +162,7 @@ void UVelmaraBossBarWidget::BuildBossBarTree()
 	DelayedHealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("BossDelayedBar"));
 	FProgressBarStyle DelayedStyle;
 	DelayedStyle.SetBackgroundImage(EmptyBg);
-	DelayedStyle.SetFillImage(FVelmaraUITheme::MakeImageBrush(FillTex, FVector2D(1050.0f, 20.0f), FVelmaraUITheme::BloodDried()));
+	DelayedStyle.SetFillImage(FVelmaraUITheme::MakeImageBrush(FillTex, FVector2D(BossBarBodyWidth, BossBarBodyHeight), FVelmaraUITheme::BloodDried()));
 	DelayedHealthBar->SetWidgetStyle(DelayedStyle);
 	DelayedHealthBar->SetFillColorAndOpacity(FVelmaraUITheme::BloodDried());
 	DelayedHealthBar->SetPercent(1.0f);
@@ -164,13 +170,13 @@ void UVelmaraBossBarWidget::BuildBossBarTree()
 	{
 		DSlot->SetHorizontalAlignment(HAlign_Fill);
 		DSlot->SetVerticalAlignment(VAlign_Fill);
-		DSlot->SetPadding(FMargin(2.0f));
+		DSlot->SetPadding(FMargin(0.0f));
 	}
 
 	HealthProgressBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("BossHealthBar"));
 	FProgressBarStyle HealthStyle;
 	HealthStyle.SetBackgroundImage(EmptyBg);
-	HealthStyle.SetFillImage(FVelmaraUITheme::MakeImageBrush(FillTex, FVector2D(1050.0f, 20.0f), FVelmaraUITheme::Blood()));
+	HealthStyle.SetFillImage(FVelmaraUITheme::MakeImageBrush(FillTex, FVector2D(BossBarBodyWidth, BossBarBodyHeight), FVelmaraUITheme::Blood()));
 	HealthProgressBar->SetWidgetStyle(HealthStyle);
 	HealthProgressBar->SetFillColorAndOpacity(FVelmaraUITheme::Blood());
 	HealthProgressBar->SetPercent(1.0f);
@@ -178,11 +184,11 @@ void UVelmaraBossBarWidget::BuildBossBarTree()
 	{
 		HSlot->SetHorizontalAlignment(HAlign_Fill);
 		HSlot->SetVerticalAlignment(VAlign_Fill);
-		HSlot->SetPadding(FMargin(2.0f));
+		HSlot->SetPadding(FMargin(0.0f));
 	}
 
 	UImage* BossFrame = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("BossBarFrame"));
-	BossFrame->SetBrush(FVelmaraUITheme::MakeBossBarFrameBrush(FVelmaraUITheme::Bone(0.90f)));
+	BossFrame->SetBrush(FVelmaraUITheme::MakeImageBrush(FVelmaraUITheme::LoadTexture(VelmaraUIPaths::BarBossFrame), FVector2D(BossBarBodyWidth, BossBarBodyHeight), FVelmaraUITheme::Bone(0.90f)));
 	if (UOverlaySlot* FSlot = BodyOverlay->AddChildToOverlay(BossFrame))
 	{
 		FSlot->SetHorizontalAlignment(HAlign_Fill);

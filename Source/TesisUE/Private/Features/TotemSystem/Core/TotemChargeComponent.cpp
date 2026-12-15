@@ -18,7 +18,29 @@
 
 UTotemChargeComponent::UTotemChargeComponent()
 {
-	PrimaryComponentTick.bCanEverTick = false;
+	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.bStartWithTickEnabled = false;
+}
+
+void UTotemChargeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+	if (!ChargeWidget) return;
+
+	const APlayerController* PlayerController = GetWorld()->GetFirstPlayerController();
+	const APawn* Pawn = PlayerController ? PlayerController->GetPawn() : nullptr;
+
+	float Opacity = 0.f;
+	if (Pawn)
+	{
+		const float Distance = FVector::Dist(Pawn->GetActorLocation(), GetOwner()->GetActorLocation());
+		Opacity = ChargeDiamondsFadeBand > 0.f
+			? FMath::Clamp((ChargeDiamondsVisibleRange - Distance) / ChargeDiamondsFadeBand, 0.f, 1.f)
+			: (Distance <= ChargeDiamondsVisibleRange ? 1.f : 0.f);
+	}
+
+	ChargeWidget->SetRangeOpacity(Opacity);
 }
 
 void UTotemChargeComponent::BeginPlay()
@@ -76,6 +98,8 @@ void UTotemChargeComponent::CreateChargeDiamonds()
 
 	ChargeWidget->TakeWidget();
 	ChargeWidget->SetCharge(CurrentKills, KillsToCharge, false);
+	ChargeWidget->SetRangeOpacity(0.f);
+	SetComponentTickEnabled(true);
 
 	UWidgetComponent* WidgetComponent = NewObject<UWidgetComponent>(Owner, TEXT("TotemChargeDiamonds"));
 	WidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);

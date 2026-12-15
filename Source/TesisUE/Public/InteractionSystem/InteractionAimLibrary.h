@@ -16,7 +16,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Interaction")
 	static void GetInteractionTrace(const APawn* Pawn, FVector& Start, FVector& End, float& TraceRadius);
 
-	static bool IsActorAimed(const AActor* Actor, const APawn* Pawn);
+	static void GetAimTrace(const APawn* Pawn, float AimRange, FVector& Start, FVector& End);
+
+	static bool IsActorAimed(const AActor* Actor, const APawn* Pawn, float AimRange = Range);
 
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
 	static AActor* FindBestInteractable(const APawn* Pawn, float SearchRange = 260.0f);
