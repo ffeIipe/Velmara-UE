@@ -211,6 +211,7 @@ void UVelmaraGameInstance::ApplyGraphicsSettings()
 		UserSettings->SetPostProcessingQuality(CurrentSettings->PostProcessingQuality);
 		UserSettings->SetVisualEffectQuality(CurrentSettings->VisualEffectQuality);
 		UserSettings->SetGlobalIlluminationQuality(CurrentSettings->GlobalIlluminationQuality);
+		UserSettings->SetReflectionQuality(CurrentSettings->GlobalIlluminationQuality);
 		UserSettings->SetShadingQuality(CurrentSettings->ShadingQuality);
 		UserSettings->SetFrameRateLimit(CurrentSettings->FrameRateLimit);
 		UserSettings->SetFoliageQuality(0);

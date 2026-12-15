@@ -163,7 +163,7 @@ void ABossEnemy::SetupDefaultAssets()
 		CombatComponent->DamageParams.DamageEffectClass = DamageEffectFinder.Class;
 	}
 
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> SolarAuraFinder(TEXT("/Game/VFX/Aura/NS_BossAura.NS_BossAura"));
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> SolarAuraFinder(TEXT("/Game/VFX/Aura/NS_BossShieldAura.NS_BossShieldAura"));
 	if (SolarAuraFinder.Succeeded())
 	{
 		SolarShieldAuraSystem = SolarAuraFinder.Object;
