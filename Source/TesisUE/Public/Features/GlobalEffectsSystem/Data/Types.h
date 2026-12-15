@@ -137,12 +137,16 @@ struct FCameraShakeType
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera Shake", meta=(UIMin="0.0", ClampMin="0.0"))
 	float Falloff;
-	
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera Shake", meta=(UIMin="0.01", ClampMin="0.01", UIMax="0.5", ClampMax="0.5"))
+	float SustainedFadeFraction;
+
 	FCameraShakeType()
 		: ShakeClass(nullptr)
 		, InnerRadius(0.0f)
 		, OuterRadius(500.0f)
 		, Falloff(1.0f)
+		, SustainedFadeFraction(0.15f)
 	{}
 	
 	FCameraShakeType(const TSubclassOf<UCameraShakeBase>& InShakeClass, const float InInnerRadius, const float InOuterRadius, const float InFalloff = 1.0f)
@@ -150,6 +154,7 @@ struct FCameraShakeType
 		, InnerRadius(InInnerRadius)
 		, OuterRadius(InOuterRadius)
 		, Falloff(InFalloff)
+		, SustainedFadeFraction(0.15f)
 	{}
 };
 

@@ -1,4 +1,5 @@
 #include "Subsystems/SpectralObjectsSubsystem.h"
+#include "InteractionSystem/Core/Lever.h"
 #include "SpectralMode/Interfaces/Spectral.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/MeshComponent.h"
@@ -21,6 +22,8 @@ namespace Spectral
 	constexpr float DissolveDuration = 0.85f;
 	constexpr float VanishSoundCooldown = 0.15f;
 	constexpr float VanishSoundMaxDist = 2400.f;
+	constexpr int32 DefaultStencil = 4;
+	constexpr int32 SeeThroughWallsStencil = 8;
 }
 
 
@@ -33,10 +36,11 @@ void USpectralObjectsSubsystem::AddSpectralObject(AActor* Actor)
 		const TScriptInterface<ISpectral> SpectralInterface = Actor;
 		SpectralObjects.AddUnique(SpectralInterface);
 
-		Actor->ForEachComponent<UPrimitiveComponent>(false, [](UPrimitiveComponent* Primitive)
+		const int32 Stencil = Actor->IsA<ALever>() ? Spectral::SeeThroughWallsStencil : Spectral::DefaultStencil;
+		Actor->ForEachComponent<UPrimitiveComponent>(false, [Stencil](UPrimitiveComponent* Primitive)
 		{
 			Primitive->SetRenderCustomDepth(true);
-			Primitive->SetCustomDepthStencilValue(4);
+			Primitive->SetCustomDepthStencilValue(Stencil);
 		});
 	}
 }

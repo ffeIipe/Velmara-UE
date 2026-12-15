@@ -9,6 +9,7 @@
 #include "Features/GlobalEffectsSystem/Interfaces/EffectManagerProvider.h"
 #include "EffectsManager.generated.h"
 
+class APlayerCameraManager;
 class UCameraShakeBase;
 class UChargeZoomCameraModifier;
 
@@ -24,6 +25,12 @@ public:
 	
 	UFUNCTION(BlueprintCallable)
 	void CameraShake(FGameplayTag EffectTag, const FVector& Epicenter) const;
+
+	UFUNCTION(BlueprintCallable)
+	void UpdateSustainedCameraShake(FGameplayTag EffectTag, const UObject* Source, const FVector& Epicenter, float Progress);
+
+	UFUNCTION(BlueprintCallable)
+	void EndSustainedCameraShake(const UObject* Source);
 
 	UFUNCTION(BlueprintCallable)
 	void CameraZoom(FGameplayTag CameraZoomTag);
@@ -64,9 +71,27 @@ private:
 	UPROPERTY()
 	FHitStopEffectParameters HitStopEffectParams;
 
+	struct FSustainedShakeSource
+	{
+		FVector Epicenter = FVector::ZeroVector;
+		float Progress = 0.0f;
+	};
+
+	TMap<TWeakObjectPtr<const UObject>, FSustainedShakeSource> SustainedShakeSources;
+
+	FGameplayTag SustainedShakeTag;
+
+	TWeakObjectPtr<UCameraShakeBase> SustainedShakeInstance;
+
 	bool bHasActiveTickableEffects;
 
 	void UpdateActiveTickableEffectsStatus();
+
+	void TickSustainedCameraShake();
+
+	void StopSustainedCameraShake();
+
+	APlayerCameraManager* GetPlayerCameraManager() const;
 
 	UChargeZoomCameraModifier* FindOrAddZoomModifier() const;
 };

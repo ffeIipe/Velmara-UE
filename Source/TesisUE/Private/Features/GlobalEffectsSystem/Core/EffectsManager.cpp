@@ -14,6 +14,18 @@ namespace
 		TEXT("velmara.GameFeel"),
 		bGameFeelEnabled,
 		TEXT("1 = camera shake, zoom, hit stop, time warp and hit flash enabled. 0 = all disabled."));
+
+	float CalcRadialShakeScale(const FVector& CameraLocation, const FVector& Epicenter, const float InnerRadius, const float OuterRadius, const float Falloff)
+	{
+		const float Distance = FVector::Dist(Epicenter, CameraLocation);
+		if (InnerRadius >= OuterRadius)
+		{
+			return Distance < InnerRadius ? 1.0f : 0.0f;
+		}
+
+		const float DistancePercent = 1.0f - FMath::Clamp((Distance - InnerRadius) / (OuterRadius - InnerRadius), 0.0f, 1.0f);
+		return FMath::Pow(DistancePercent, Falloff);
+	}
 }
 
 bool UEffectsManager::IsGameFeelEnabled()
@@ -82,6 +94,7 @@ void UEffectsManager::Tick(const float DeltaTime)
 		}
 	}
 	
+	TickSustainedCameraShake();
 	UpdateActiveTickableEffectsStatus();
 }
 
@@ -143,6 +156,82 @@ void UEffectsManager::CameraShake(const FGameplayTag EffectTag, const FVector& E
 	}
 }
 
+void UEffectsManager::UpdateSustainedCameraShake(const FGameplayTag EffectTag, const UObject* Source, const FVector& Epicenter, const float Progress)
+{
+	if (!Source || !bGameFeelEnabled) return;
+
+	if (SustainedShakeSources.IsEmpty())
+	{
+		SustainedShakeTag = EffectTag;
+	}
+
+	FSustainedShakeSource& Entry = SustainedShakeSources.FindOrAdd(Source);
+	Entry.Epicenter = Epicenter;
+	Entry.Progress = Progress;
+	UpdateActiveTickableEffectsStatus();
+}
+
+void UEffectsManager::EndSustainedCameraShake(const UObject* Source)
+{
+	SustainedShakeSources.Remove(Source);
+}
+
+void UEffectsManager::TickSustainedCameraShake()
+{
+	for (auto It = SustainedShakeSources.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
+
+	APlayerCameraManager* CameraManager = GetPlayerCameraManager();
+	const FCameraShakeType* Config = Data ? Data->CameraShakes.Find(SustainedShakeTag) : nullptr;
+
+	if (SustainedShakeSources.IsEmpty() || !CameraManager || !Config || !Config->ShakeClass || !bGameFeelEnabled)
+	{
+		StopSustainedCameraShake();
+		return;
+	}
+
+	float Scale = 0.0f;
+	for (const TPair<TWeakObjectPtr<const UObject>, FSustainedShakeSource>& Pair : SustainedShakeSources)
+	{
+		const float Progress = FMath::Clamp(Pair.Value.Progress, 0.0f, 1.0f);
+		const float Envelope = FMath::Clamp(FMath::Min(Progress, 1.0f - Progress) / Config->SustainedFadeFraction, 0.0f, 1.0f);
+		const float Attenuation = CalcRadialShakeScale(CameraManager->GetCameraLocation(), Pair.Value.Epicenter, Config->InnerRadius, Config->OuterRadius, Config->Falloff);
+		Scale = FMath::Max(Scale, Envelope * Attenuation);
+	}
+
+	if (!SustainedShakeInstance.IsValid() || SustainedShakeInstance->IsFinished())
+	{
+		SustainedShakeInstance = CameraManager->StartCameraShake(Config->ShakeClass, Scale);
+	}
+	else
+	{
+		SustainedShakeInstance->ShakeScale = Scale;
+	}
+}
+
+void UEffectsManager::StopSustainedCameraShake()
+{
+	if (!SustainedShakeInstance.IsValid()) return;
+
+	if (APlayerCameraManager* CameraManager = GetPlayerCameraManager())
+	{
+		CameraManager->StopCameraShake(SustainedShakeInstance.Get(), false);
+	}
+	SustainedShakeInstance.Reset();
+}
+
+APlayerCameraManager* UEffectsManager::GetPlayerCameraManager() const
+{
+	const UWorld* World = GetWorld();
+	const APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
+	return PlayerController ? PlayerController->PlayerCameraManager.Get() : nullptr;
+}
+
 void UEffectsManager::CameraZoom(const FGameplayTag CameraZoomTag)
 {
 	if (!bGameFeelEnabled) return;
@@ -183,9 +272,7 @@ void UEffectsManager::EndHeldCameraZoom(const UObject* Source)
 
 UChargeZoomCameraModifier* UEffectsManager::FindOrAddZoomModifier() const
 {
-	const UWorld* World = GetWorld();
-	const APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
-	APlayerCameraManager* CameraManager = PlayerController ? PlayerController->PlayerCameraManager.Get() : nullptr;
+	APlayerCameraManager* CameraManager = GetPlayerCameraManager();
 	if (!CameraManager) return nullptr;
 
 	if (UCameraModifier* Existing = CameraManager->FindCameraModifierByClass(UChargeZoomCameraModifier::StaticClass()))
@@ -220,5 +307,6 @@ void UEffectsManager::TimeWarp(const FGameplayTag TimeWarpTag)
 
 void UEffectsManager::UpdateActiveTickableEffectsStatus()
 {
-	bHasActiveTickableEffects = TimeWarpEffectParams.bIsActive || HitStopEffectParams.bIsActive;
+	bHasActiveTickableEffects = TimeWarpEffectParams.bIsActive || HitStopEffectParams.bIsActive
+		|| !SustainedShakeSources.IsEmpty() || SustainedShakeInstance.IsValid();
 }
