@@ -4,6 +4,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
 #include "AIController.h"
+#include "BehaviorTree/BlackboardComponent.h"
 #include "BrainComponent.h"
 #include "EngineUtils.h"
 #include "NavigationSystem.h"
@@ -717,10 +718,10 @@ void USolarBossBrainComponent::ExecuteCeilingBreak(AActor* Target)
 
 	ApplyShockwave();
 
-	MoveCeilingRocks(ActiveCycleIndex);
+	MoveCeilingRocks(ActiveCycleIndex, true);
 }
 
-void USolarBossBrainComponent::MoveCeilingRocks(const int32 CycleIndex) const
+void USolarBossBrainComponent::MoveCeilingRocks(const int32 CycleIndex, const bool bOpen) const
 {
 	if (!CeilingRocksPerCycle.IsValidIndex(CycleIndex)) return;
 
@@ -728,8 +729,16 @@ void USolarBossBrainComponent::MoveCeilingRocks(const int32 CycleIndex) const
 	{
 		if (IsValid(Rock) && Rock->Implements<USignalReceiver>())
 		{
-			ISignalReceiver::Execute_ReceiveSignal(Rock, true, GetOwner());
+			ISignalReceiver::Execute_ReceiveSignal(Rock, bOpen, GetOwner());
 		}
+	}
+}
+
+void USolarBossBrainComponent::CloseAllCeilingRocks() const
+{
+	for (int32 CycleIndex = 0; CycleIndex < CeilingRocksPerCycle.Num(); ++CycleIndex)
+	{
+		MoveCeilingRocks(CycleIndex, false);
 	}
 }
 
@@ -954,6 +963,17 @@ void USolarBossBrainComponent::SpawnMinion(const TSubclassOf<AActor> MinionClass
 	}
 
 	Minions.AddUnique(Minion);
+	AssignMinionTarget(Minion, Target.Get());
+}
+
+void USolarBossBrainComponent::AssignMinionTarget(const AActor* Minion, AActor* Target)
+{
+	const APawn* MinionPawn = Cast<APawn>(Minion);
+	AAIController* MinionController = MinionPawn ? Cast<AAIController>(MinionPawn->GetController()) : nullptr;
+	UBlackboardComponent* Blackboard = MinionController ? MinionController->GetBlackboardComponent() : nullptr;
+	if (!Blackboard || !Target) return;
+
+	Blackboard->SetValueAsObject(TEXT("TargetActor"), Target);
 }
 
 bool USolarBossBrainComponent::FindSpawnLocation(const TArray<FVector>& UsedLocations, FVector& OutLocation) const
@@ -1211,6 +1231,7 @@ void USolarBossBrainComponent::HandleDeath()
 		}
 	}
 	CleanupMinions();
+	CloseAllCeilingRocks();
 
 	UpdateHealthBar();
 	if (Config->HealthBarHideDelay > 0.f)

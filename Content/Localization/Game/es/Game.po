@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-15 22:54\n"
-"PO-Revision-Date: 2026-12-15 22:54\n"
+"POT-Creation-Date: 2026-12-16 04:02\n"
+"PO-Revision-Date: 2026-12-16 04:02\n"
 "Language-Team: \n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -607,6 +607,13 @@ msgctxt ",952880644B95C41ED138D8B4F9EE8CA1"
 msgid "Ranura 3"
 msgstr "Ranura 3"
 
+#. Key:	8DCA6726424357B78E0612821146C0CC
+#. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_Menu_AvailableSlots.WBP_Menu_AvailableSlots_C:WidgetTree.QuitText_1.Text
+#: /Game/Blueprints/HUD/Menus/WBP_Menu_AvailableSlots.WBP_Menu_AvailableSlots_C:WidgetTree.QuitText_1.Text
+msgctxt ",8DCA6726424357B78E0612821146C0CC"
+msgid "Back"
+msgstr "Back"
+
 #. Key:	1B74D8034EEE30998753C39A0372271F
 #. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_Menu_LoadGameSlots.WBP_Menu_LoadGameSlots_C:GetSaveSlotInfo [Script Bytecode]
 #: /Game/Blueprints/HUD/Menus/WBP_Menu_LoadGameSlots.WBP_Menu_LoadGameSlots_C:GetSaveSlotInfo [Script Bytecode]
@@ -641,13 +648,6 @@ msgstr "Vacía"
 msgctxt ",C23F8AC9408A8B3FC667D490E12F3C4D"
 msgid "Vacía"
 msgstr "Vacía"
-
-#. Key:	8DCA6726424357B78E0612821146C0CC
-#. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_Menu_LoadGameSlots.WBP_Menu_LoadGameSlots_C:WidgetTree.QuitText_2.Text
-#: /Game/Blueprints/HUD/Menus/WBP_Menu_LoadGameSlots.WBP_Menu_LoadGameSlots_C:WidgetTree.QuitText_2.Text
-msgctxt ",8DCA6726424357B78E0612821146C0CC"
-msgid "Volver"
-msgstr "Volver"
 
 #. Key:	27A776234EF02CA6EF60E0A2FD6E1C03
 #. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_MenuButton.Default__WBP_MenuButton_C.ButtonText
@@ -690,13 +690,6 @@ msgstr "Configura la resolución, la calidad visual y el límite de fotogramas d
 msgctxt ",4D282AC54DC840ED4DD7439FD1EFD725"
 msgid "«Hay verdades que solo se oyen en el silencio.»"
 msgstr "«Hay verdades que solo se oyen en el silencio.»"
-
-#. Key:	TextBlockDefaultValue
-#. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_OptionsMenu.WBP_OptionsMenu_C:WidgetTree.Text_Lumen.Text
-#: /Game/Blueprints/HUD/Menus/WBP_OptionsMenu.WBP_OptionsMenu_C:WidgetTree.Text_Lumen.Text
-msgctxt "UMG,TextBlockDefaultValue"
-msgid "Text Block"
-msgstr "Text Block"
 
 #. Key:	2D5C17C1488DF3932BC00EB9C3941915
 #. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_ShopItemButton.WBP_ShopItemButton_C:UpdateVisuals [Script Bytecode]
@@ -760,6 +753,13 @@ msgstr "Esquivar"
 msgctxt ",578BE11B493AA273A23F588EBF7F7E10"
 msgid "Sin poseer"
 msgstr "Sin poseer"
+
+#. Key:	TextBlockDefaultValue
+#. SourceLocation:	/Game/Blueprints/HUD/WBP_PlayerHUD.WBP_PlayerHUD_C:WidgetTree.CommonTextBlock_PlayerState.Text
+#: /Game/Blueprints/HUD/WBP_PlayerHUD.WBP_PlayerHUD_C:WidgetTree.CommonTextBlock_PlayerState.Text
+msgctxt "UMG,TextBlockDefaultValue"
+msgid "Text Block"
+msgstr "Text Block"
 
 #. Key:	44BCE6044310FBFDF483A8BB282DB4B4
 #. SourceLocation:	/Game/Maps/SubLevels/Blueprints.Blueprints:PersistentLevel.BP_Prompt_PopUp_Key_C_0.TutorialPromptData(0).TutorialPromptData.Parragraph_5_3216730942A07D06C63C1095CF1D620F
@@ -1692,6 +1692,62 @@ msgctxt "VelmaraUI,AltarComboCostFmt"
 msgid "Ofrenda: {0} Sangre  ·  Disponible: {1}"
 msgstr "Ofrenda: {0} Sangre  ·  Disponible: {1}"
 
+#. Key:	BuildCompletedTitle
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(118)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(118)
+msgctxt "VelmaraUI,BuildCompletedTitle"
+msgid "GRACIAS POR JUGAR"
+msgstr "GRACIAS POR JUGAR"
+
+#. Key:	BuildCompletedThanks
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(133)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(133)
+msgctxt "VelmaraUI,BuildCompletedThanks"
+msgid "Has llegado al final de esta demo de Velmara.\nGracias por acompañarla en su camino entre las sombras."
+msgstr "Has llegado al final de esta demo de Velmara.\nGracias por acompañarla en su camino entre las sombras."
+
+#. Key:	DeathMainMenu
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(162)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(162)
+msgctxt "VelmaraUI,DeathMainMenu"
+msgid "MENÚ PRINCIPAL"
+msgstr "MENÚ PRINCIPAL"
+
+#. Key:	BuildCompletedQuit
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(163)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(163)
+msgctxt "VelmaraUI,BuildCompletedQuit"
+msgid "SALIR DEL JUEGO"
+msgstr "SALIR DEL JUEGO"
+
+#. Key:	FooterSelect
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(168)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(168)
+msgctxt "VelmaraUI,FooterSelect"
+msgid "SELECCIONAR"
+msgstr "SELECCIONAR"
+
+#. Key:	QuitModalTitle
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(249)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(249)
+msgctxt "VelmaraUI,QuitModalTitle"
+msgid "¿SALIR DE VELMARA?"
+msgstr "¿SALIR DE VELMARA?"
+
+#. Key:	QuitModalBody
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(250)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(250)
+msgctxt "VelmaraUI,QuitModalBody"
+msgid "¿Deseas cerrar el juego y regresar al escritorio?"
+msgstr "¿Deseas cerrar el juego y regresar al escritorio?"
+
+#. Key:	QuitModalConfirm
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(251)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraBuildCompletedWidget.cpp(251)
+msgctxt "VelmaraUI,QuitModalConfirm"
+msgid "SALIR"
+msgstr "SALIR"
+
 #. Key:	DeathTitle
 #. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraDeathScreenWidget.cpp(112)
 #: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraDeathScreenWidget.cpp(112)
@@ -1705,20 +1761,6 @@ msgstr "H A S   C A Í D O"
 msgctxt "VelmaraUI,DeathRetry"
 msgid "REINTENTAR"
 msgstr "REINTENTAR"
-
-#. Key:	DeathMainMenu
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraDeathScreenWidget.cpp(155)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraDeathScreenWidget.cpp(155)
-msgctxt "VelmaraUI,DeathMainMenu"
-msgid "MENÚ PRINCIPAL"
-msgstr "MENÚ PRINCIPAL"
-
-#. Key:	FooterSelect
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraDeathScreenWidget.cpp(165)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraDeathScreenWidget.cpp(165)
-msgctxt "VelmaraUI,FooterSelect"
-msgid "SELECCIONAR"
-msgstr "SELECCIONAR"
 
 #. Key:	InventoryHeader
 #. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraInventoryWidget.cpp(290)
@@ -1990,27 +2032,6 @@ msgstr "SALIR"
 #. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraMainMenuWidget.cpp(198)
 #: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraMainMenuWidget.cpp(198)
 msgctxt "VelmaraUI,FooterQuit"
-msgid "SALIR"
-msgstr "SALIR"
-
-#. Key:	QuitModalTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraMainMenuWidget.cpp(323)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraMainMenuWidget.cpp(323)
-msgctxt "VelmaraUI,QuitModalTitle"
-msgid "¿SALIR DE VELMARA?"
-msgstr "¿SALIR DE VELMARA?"
-
-#. Key:	QuitModalBody
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraMainMenuWidget.cpp(324)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraMainMenuWidget.cpp(324)
-msgctxt "VelmaraUI,QuitModalBody"
-msgid "¿Deseas cerrar el juego y regresar al escritorio?"
-msgstr "¿Deseas cerrar el juego y regresar al escritorio?"
-
-#. Key:	QuitModalConfirm
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraMainMenuWidget.cpp(325)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraMainMenuWidget.cpp(325)
-msgctxt "VelmaraUI,QuitModalConfirm"
 msgid "SALIR"
 msgstr "SALIR"
 

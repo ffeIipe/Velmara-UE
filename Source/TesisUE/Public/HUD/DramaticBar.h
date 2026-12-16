@@ -48,6 +48,26 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DramaticBar|Pulse")
 	float PulseSpeed = 6.f;
 
+	UFUNCTION(BlueprintCallable, Category = "DramaticBar|Gain")
+	void PlayGainBurst(float Intensity);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DramaticBar|Gain")
+	FLinearColor GainFlashColor = FLinearColor(1.f, 0.95f, 0.85f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DramaticBar|Gain")
+	float GainBurstDuration = 0.4f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DramaticBar|Gain")
+	float GainPunchScale = 0.12f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DramaticBar|Gain")
+	float GainPunchVerticalStretch = 2.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DramaticBar|Gain")
+	float GainShakeIntensity = 5.f;
+
+	float GetTargetPercent() const { return Target; }
+
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
@@ -60,6 +80,8 @@ private:
 	float FlashLeft = 0.f;
 	float ShakeLeft = 0.f;
 	float PulseTime = 0.f;
+	float GainLeft = 0.f;
+	float GainIntensity = 0.f;
 	bool bInitialized = false;
 	FLinearColor BaseColor = FLinearColor::White;
 };

@@ -5,6 +5,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameplayEffect.h"
+#include "GAS/VelmaraAttributeSet.h"
 #include "NiagaraComponent.h"
 #include "Subsystems/OrbsPoolManager.h"
 
@@ -146,7 +147,25 @@ void AOrbBase::ApplyEffect(AActor* Target) const
 		Spec.Data->SetSetByCallerMagnitude(MagnitudeTag, Magnitude);
 	}
 
+	auto ReadAttribute = [ASC](const FGameplayAttribute& Attribute)
+	{
+		return ASC->HasAttributeSetForAttribute(Attribute) ? ASC->GetNumericAttribute(Attribute) : 0.f;
+	};
+
+	const float HealthBefore = ReadAttribute(UVelmaraAttributeSet::GetHealthAttribute());
+	const float EnergyBefore = ReadAttribute(UVelmaraAttributeSet::GetEnergyAttribute());
+
 	ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
+
+	const float HealthGained = ReadAttribute(UVelmaraAttributeSet::GetHealthAttribute()) - HealthBefore;
+	const float EnergyGained = ReadAttribute(UVelmaraAttributeSet::GetEnergyAttribute()) - EnergyBefore;
+
+	if (HealthGained <= 0.f && EnergyGained <= 0.f) return;
+
+	if (UOrbsPoolManager* Pool = GetWorld()->GetSubsystem<UOrbsPoolManager>())
+	{
+		Pool->OnOrbAbsorbed.Broadcast(Target, FMath::Max(HealthGained, 0.f), FMath::Max(EnergyGained, 0.f));
+	}
 }
 
 void AOrbBase::ReturnToPool()

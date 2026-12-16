@@ -33,6 +33,12 @@ void UDramaticBar::SetPercent(float NewPercent, bool bInstant)
 	Target = NewPercent;
 }
 
+void UDramaticBar::PlayGainBurst(float Intensity)
+{
+	GainIntensity = FMath::Max(FMath::Clamp(Intensity, 0.f, 1.f), GainIntensity * GainLeft / FMath::Max(GainBurstDuration, KINDA_SMALL_NUMBER));
+	GainLeft = GainBurstDuration;
+}
+
 void UDramaticBar::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
@@ -59,11 +65,21 @@ void UDramaticBar::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 
 	FlashLeft = FMath::Max(0.f, FlashLeft - InDeltaTime);
 	const float FlashAlpha = FlashDuration > 0.f ? FlashLeft / FlashDuration : 0.f;
-	MainBar->SetFillColorAndOpacity(FMath::Lerp(BaseColor, FlashColor, FlashAlpha));
+
+	GainLeft = FMath::Max(0.f, GainLeft - InDeltaTime);
+	const float GainAlpha = GainBurstDuration > 0.f ? GainLeft / GainBurstDuration : 0.f;
+	const float GainPunch = GainIntensity * GainAlpha * GainAlpha;
+
+	const FLinearColor DamageColor = FMath::Lerp(BaseColor, FlashColor, FlashAlpha);
+	MainBar->SetFillColorAndOpacity(FMath::Lerp(DamageColor, GainFlashColor, FMath::Clamp(GainPunch * 1.5f, 0.f, 1.f)));
+
+	const float PunchScale = GainPunch * GainPunchScale;
+	SetRenderScale(FVector2D(1.f + PunchScale, 1.f + PunchScale * GainPunchVerticalStretch));
 
 	ShakeLeft = FMath::Max(0.f, ShakeLeft - InDeltaTime);
 	const float ShakeAlpha = ShakeDuration > 0.f ? ShakeLeft / ShakeDuration : 0.f;
-	SetRenderTranslation(FVector2D(FMath::FRandRange(-1.f, 1.f), FMath::FRandRange(-1.f, 1.f)) * ShakeIntensity * ShakeAlpha);
+	const float ShakeAmount = ShakeIntensity * ShakeAlpha + GainShakeIntensity * GainPunch;
+	SetRenderTranslation(FVector2D(FMath::FRandRange(-1.f, 1.f), FMath::FRandRange(-1.f, 1.f)) * ShakeAmount);
 
 	if (LowThreshold > 0.f && Target > 0.f && Target <= LowThreshold)
 	{

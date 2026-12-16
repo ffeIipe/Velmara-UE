@@ -6,6 +6,8 @@
 
 class AItem;
 
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnOrbAbsorbedSignature, AActor* /*Target*/, float /*HealthGained*/, float /*EnergyGained*/);
+
 USTRUCT(BlueprintType)
 struct FOrbsPool
 {
@@ -39,6 +41,8 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Orbs Pooling")
     void ReturnOrbToPool(AActor* Orb);
+
+    FOnOrbAbsorbedSignature OnOrbAbsorbed;
 
 private:
     UPROPERTY()

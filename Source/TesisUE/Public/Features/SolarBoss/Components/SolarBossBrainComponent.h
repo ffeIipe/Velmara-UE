@@ -136,11 +136,13 @@ private:
 	const FSolarBossCycleConfig* GetCurrentCycle() const;
 	void SummonMinions(AActor* Target, int32 Count);
 	void SpawnMinion(TSubclassOf<AActor> MinionClass, FVector Location, TWeakObjectPtr<AActor> Target);
+	static void AssignMinionTarget(const AActor* Minion, AActor* Target);
 	bool FindSpawnLocation(const TArray<FVector>& UsedLocations, FVector& OutLocation) const;
 	bool FindZoneSpawnLocation(int32 ZoneIndex, const TArray<FVector>& UsedLocations, FVector& OutLocation) const;
 	bool TryFindSpawnLocation(const FVector& Center, float MinRadius, float MaxRadius, const TArray<FVector>& UsedLocations, FVector& OutLocation) const;
 	void CleanupMinions();
-	void MoveCeilingRocks(int32 CycleIndex) const;
+	void MoveCeilingRocks(int32 CycleIndex, bool bOpen) const;
+	void CloseAllCeilingRocks() const;
 	void ApplyShockwave() const;
 	FBossDamageParams MakeDamageParams(float Damage, const FGameplayTag& DamageTypeTag) const;
 	bool DamageSphere(const FVector& Center, float Radius, const FBossDamageParams& Params, bool bSingleTarget) const;
