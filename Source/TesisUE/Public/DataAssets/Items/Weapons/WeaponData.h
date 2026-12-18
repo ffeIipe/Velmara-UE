@@ -9,6 +9,7 @@
 class UGameplayAbility;
 class UTexture2D;
 class UCurveFloat;
+class UAnimInstance;
 class UAnimSequence;
 
 USTRUCT(BlueprintType)

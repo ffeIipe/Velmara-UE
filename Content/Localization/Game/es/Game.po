@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-16 04:02\n"
-"PO-Revision-Date: 2026-12-16 04:02\n"
+"POT-Creation-Date: 2026-12-16 22:55\n"
+"PO-Revision-Date: 2026-12-16 22:55\n"
 "Language-Team: \n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -607,13 +607,6 @@ msgctxt ",952880644B95C41ED138D8B4F9EE8CA1"
 msgid "Ranura 3"
 msgstr "Ranura 3"
 
-#. Key:	8DCA6726424357B78E0612821146C0CC
-#. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_Menu_AvailableSlots.WBP_Menu_AvailableSlots_C:WidgetTree.QuitText_1.Text
-#: /Game/Blueprints/HUD/Menus/WBP_Menu_AvailableSlots.WBP_Menu_AvailableSlots_C:WidgetTree.QuitText_1.Text
-msgctxt ",8DCA6726424357B78E0612821146C0CC"
-msgid "Back"
-msgstr "Back"
-
 #. Key:	1B74D8034EEE30998753C39A0372271F
 #. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_Menu_LoadGameSlots.WBP_Menu_LoadGameSlots_C:GetSaveSlotInfo [Script Bytecode]
 #: /Game/Blueprints/HUD/Menus/WBP_Menu_LoadGameSlots.WBP_Menu_LoadGameSlots_C:GetSaveSlotInfo [Script Bytecode]
@@ -648,6 +641,13 @@ msgstr "Vacía"
 msgctxt ",C23F8AC9408A8B3FC667D490E12F3C4D"
 msgid "Vacía"
 msgstr "Vacía"
+
+#. Key:	8DCA6726424357B78E0612821146C0CC
+#. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_Menu_LoadGameSlots.WBP_Menu_LoadGameSlots_C:WidgetTree.QuitText_2.Text
+#: /Game/Blueprints/HUD/Menus/WBP_Menu_LoadGameSlots.WBP_Menu_LoadGameSlots_C:WidgetTree.QuitText_2.Text
+msgctxt ",8DCA6726424357B78E0612821146C0CC"
+msgid "Volver"
+msgstr "Volver"
 
 #. Key:	27A776234EF02CA6EF60E0A2FD6E1C03
 #. SourceLocation:	/Game/Blueprints/HUD/Menus/WBP_MenuButton.Default__WBP_MenuButton_C.ButtonText
@@ -761,6 +761,20 @@ msgctxt "UMG,TextBlockDefaultValue"
 msgid "Text Block"
 msgstr "Text Block"
 
+#. Key:	E3778A2B46B2B8BC395BED85D0D4150D
+#. SourceLocation:	/Game/Maps/Main/MainLevel.MainLevel:PersistentLevel.BP_Prompt_PopUp_Key_C_0.TutorialPromptData(0).TutorialPromptData.Parragraph_5_3216730942A07D06C63C1095CF1D620F
+#: /Game/Maps/Main/MainLevel.MainLevel:PersistentLevel.BP_Prompt_PopUp_Key_C_0.TutorialPromptData(0).TutorialPromptData.Parragraph_5_3216730942A07D06C63C1095CF1D620F
+msgctxt ",E3778A2B46B2B8BC395BED85D0D4150D"
+msgid "El sol no daña al <Object>Enemigo</> que controlas. Apúntale y presiona <img id=\"Q_Key\"/> para <Action>Poseerlo</> y cruzar la luz. Mantén <img id=\"Q_Key\"/> en la sombra para salir. La posesión consume sangre."
+msgstr "El sol no daña al <Object>Enemigo</> que controlas. Apúntale y presiona <img id=\"Q_Key\"/> para <Action>Poseerlo</> y cruzar la luz. Mantén <img id=\"Q_Key\"/> en la sombra para salir. La posesión consume sangre."
+
+#. Key:	7F3603B44A478E3106D2DAB0BC46A18A
+#. SourceLocation:	/Game/Maps/Main/MainLevel.MainLevel:PersistentLevel.BP_Prompt_PopUp_Key_C_0.TutorialPromptData(0).TutorialPromptData.Title_4_E5511DEE4E5BBC6EB8EEA49F0177D401
+#: /Game/Maps/Main/MainLevel.MainLevel:PersistentLevel.BP_Prompt_PopUp_Key_C_0.TutorialPromptData(0).TutorialPromptData.Title_4_E5511DEE4E5BBC6EB8EEA49F0177D401
+msgctxt ",7F3603B44A478E3106D2DAB0BC46A18A"
+msgid "Refugio contra el sol"
+msgstr "Refugio contra el sol"
+
 #. Key:	44BCE6044310FBFDF483A8BB282DB4B4
 #. SourceLocation:	/Game/Maps/SubLevels/Blueprints.Blueprints:PersistentLevel.BP_Prompt_PopUp_Key_C_0.TutorialPromptData(0).TutorialPromptData.Parragraph_5_3216730942A07D06C63C1095CF1D620F
 #: /Game/Maps/SubLevels/Blueprints.Blueprints:PersistentLevel.BP_Prompt_PopUp_Key_C_0.TutorialPromptData(0).TutorialPromptData.Parragraph_5_3216730942A07D06C63C1095CF1D620F
@@ -872,6 +886,20 @@ msgstr "Velmara puede <Action>Rodar</> <img id=\"CTRL_Key\"/> por defecto. Pero 
 msgctxt ",931214C843143A7B70CEE99D552606B2"
 msgid "Rodar/Esquivar"
 msgstr "Rodar/Esquivar"
+
+#. Key:	AB7A3BCCB7064F8B900EC79A2FDCB99D
+#. SourceLocation:	/Game/Maps/SubLevels/Blueprints.Blueprints:PersistentLevel.BP_Prompt_PopUp_Key_C_6.TutorialPromptData(0).TutorialPromptData.Parragraph_5_3216730942A07D06C63C1095CF1D620F
+#: /Game/Maps/SubLevels/Blueprints.Blueprints:PersistentLevel.BP_Prompt_PopUp_Key_C_6.TutorialPromptData(0).TutorialPromptData.Parragraph_5_3216730942A07D06C63C1095CF1D620F
+msgctxt ",AB7A3BCCB7064F8B900EC79A2FDCB99D"
+msgid "Presiona <img id=\"1_Key\"/> o <img id=\"2_Key\"/> para <Action>Equipar</> cada una de tus <Object>Armas</>."
+msgstr "Presiona <img id=\"1_Key\"/> o <img id=\"2_Key\"/> para <Action>Equipar</> cada una de tus <Object>Armas</>."
+
+#. Key:	A77887866D1C40A0AD48D61E638D2E38
+#. SourceLocation:	/Game/Maps/SubLevels/Blueprints.Blueprints:PersistentLevel.BP_Prompt_PopUp_Key_C_6.TutorialPromptData(0).TutorialPromptData.Title_4_E5511DEE4E5BBC6EB8EEA49F0177D401
+#: /Game/Maps/SubLevels/Blueprints.Blueprints:PersistentLevel.BP_Prompt_PopUp_Key_C_6.TutorialPromptData(0).TutorialPromptData.Title_4_E5511DEE4E5BBC6EB8EEA49F0177D401
+msgctxt ",A77887866D1C40A0AD48D61E638D2E38"
+msgid "Cambiar de arma"
+msgstr "Cambiar de arma"
 
 #. Key:	6ADFDAD74D1851F147CE1CBBF9566E7D
 #. SourceLocation:	/Game/Maps/SubLevels/Blueprints.Blueprints:PersistentLevel.BP_TutorialPopUp_C_0.TutorialPromptData(0).TutorialPromptData.Parragraph_5_3216730942A07D06C63C1095CF1D620F
@@ -2476,170 +2504,184 @@ msgctxt "VelmaraUI,CreditsProject"
 msgid "VELMARA — PROYECTO DE TESIS"
 msgstr "VELMARA — PROYECTO DE TESIS"
 
+#. Key:	CreditTeamSection
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1141)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1141)
+msgctxt "VelmaraUI,CreditTeamSection"
+msgid "INTEGRANTES"
+msgstr "INTEGRANTES"
+
+#. Key:	CreditProductionSection
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1149)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1149)
+msgctxt "VelmaraUI,CreditProductionSection"
+msgid "PRODUCCIÓN"
+msgstr "PRODUCCIÓN"
+
 #. Key:	CreditDevDetail
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1127)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1127)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1150)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1150)
 msgctxt "VelmaraUI,CreditDevDetail"
 msgid "Equipo Velmara — Tesis Unreal Engine 5"
 msgstr "Equipo Velmara — Tesis Unreal Engine 5"
 
 #. Key:	CreditDevRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1127)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1127)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1150)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1150)
 msgctxt "VelmaraUI,CreditDevRole"
 msgid "DESARROLLO Y ARQUITECTURA C++"
 msgstr "DESARROLLO Y ARQUITECTURA C++"
 
 #. Key:	CreditCombatDetail
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1128)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1128)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1152)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1152)
 msgctxt "VelmaraUI,CreditCombatDetail"
-msgid "Gameplay Ability System · Motion Warping · Posesión Espectral"
-msgstr "Gameplay Ability System · Motion Warping · Posesión Espectral"
+msgid "Gameplay Ability System · Motion Warping"
+msgstr "Gameplay Ability System · Motion Warping"
 
 #. Key:	CreditCombatRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1128)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1128)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1152)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1152)
 msgctxt "VelmaraUI,CreditCombatRole"
 msgid "SISTEMA DE COMBATE, IA Y GAS"
 msgstr "SISTEMA DE COMBATE, IA Y GAS"
 
 #. Key:	CreditAudioDetail
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1129)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1129)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1154)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1154)
 msgctxt "VelmaraUI,CreditAudioDetail"
 msgid "MetaSounds · Audio Modulation (Buses y Mezclas Dinámicas)"
 msgstr "MetaSounds · Audio Modulation (Buses y Mezclas Dinámicas)"
 
 #. Key:	CreditAudioRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1129)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1129)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1154)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1154)
 msgctxt "VelmaraUI,CreditAudioRole"
 msgid "AUDIO Y DISEÑO SONORO"
 msgstr "AUDIO Y DISEÑO SONORO"
 
 #. Key:	CreditUIDetail
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1130)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1130)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1156)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1156)
 msgctxt "VelmaraUI,CreditUIDetail"
 msgid "Common UI · Common Input · Tipografías Forum & Cardo"
 msgstr "Common UI · Common Input · Tipografías Forum & Cardo"
 
 #. Key:	CreditUIRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1130)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1130)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1156)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1156)
 msgctxt "VelmaraUI,CreditUIRole"
 msgid "INTERFAZ Y EXPERIENCIA DE USUARIO"
 msgstr "INTERFAZ Y EXPERIENCIA DE USUARIO"
 
 #. Key:	CreditEngineRole
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1131)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1131)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1158)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1158)
 msgctxt "VelmaraUI,CreditEngineRole"
 msgid "MOTOR Y HERRAMIENTAS"
 msgstr "MOTOR Y HERRAMIENTAS"
 
 #. Key:	MetaCredTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1265)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1265)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1292)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1292)
 msgctxt "VelmaraUI,MetaCredTitle"
 msgid "CRÉDITOS"
 msgstr "CRÉDITOS"
 
 #. Key:	MetaCredDesc
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1266)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1266)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1293)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1293)
 msgctxt "VelmaraUI,MetaCredDesc"
 msgid "Velmara es un ARPG gótico de acción desarrollado como proyecto de Tesis en Unreal Engine 5."
 msgstr "Velmara es un ARPG gótico de acción desarrollado como proyecto de Tesis en Unreal Engine 5."
 
 #. Key:	MetaCredQuote
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1267)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1267)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1294)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1294)
 msgctxt "VelmaraUI,MetaCredQuote"
 msgid "\"Algunas cosas nunca mueren.\""
 msgstr "\"Algunas cosas nunca mueren.\""
 
 #. Key:	FooterChange
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1323)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1323)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1350)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1350)
 msgctxt "VelmaraUI,FooterChange"
 msgid "CAMBIAR"
 msgstr "CAMBIAR"
 
 #. Key:	FooterApply
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1324)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1324)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1351)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1351)
 msgctxt "VelmaraUI,FooterApply"
 msgid "APLICAR CAMBIOS"
 msgstr "APLICAR CAMBIOS"
 
 #. Key:	FooterReset
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1325)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1325)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1352)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1352)
 msgctxt "VelmaraUI,FooterReset"
 msgid "RESTABLECER"
 msgstr "RESTABLECER"
 
 #. Key:	NotifGraphicsApplied
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1345)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1345)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1372)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1372)
 msgctxt "VelmaraUI,NotifGraphicsApplied"
 msgid "CAMBIOS GRÁFICOS APLICADOS"
 msgstr "CAMBIOS GRÁFICOS APLICADOS"
 
 #. Key:	ResetModalTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1355)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1355)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1382)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1382)
 msgctxt "VelmaraUI,ResetModalTitle"
 msgid "¿RESTABLECER AJUSTES?"
 msgstr "¿RESTABLECER AJUSTES?"
 
 #. Key:	ResetModalBody
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1356)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1356)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1383)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1383)
 msgctxt "VelmaraUI,ResetModalBody"
 msgid "Todos los parámetros de pantalla, sonido, juego, controles y accesibilidad volverán a sus valores predeterminados."
 msgstr "Todos los parámetros de pantalla, sonido, juego, controles y accesibilidad volverán a sus valores predeterminados."
 
 #. Key:	ResetModalConfirm
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1357)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1357)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1384)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1384)
 msgctxt "VelmaraUI,ResetModalConfirm"
 msgid "RESTABLECER"
 msgstr "RESTABLECER"
 
 #. Key:	NotifResetDone
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1372)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1372)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1399)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1399)
 msgctxt "VelmaraUI,NotifResetDone"
 msgid "AJUSTES RESTABLECIDOS"
 msgstr "AJUSTES RESTABLECIDOS"
 
 #. Key:	PendingExitTitle
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1388)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1388)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1415)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1415)
 msgctxt "VelmaraUI,PendingExitTitle"
 msgid "¿APLICAR CAMBIOS GRÁFICOS?"
 msgstr "¿APLICAR CAMBIOS GRÁFICOS?"
 
 #. Key:	PendingExitBody
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1389)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1389)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1416)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1416)
 msgctxt "VelmaraUI,PendingExitBody"
 msgid "Hay modificaciones gráficas sin aplicar. ¿Deseas aplicarlas antes de salir o descartarlas?"
 msgstr "Hay modificaciones gráficas sin aplicar. ¿Deseas aplicarlas antes de salir o descartarlas?"
 
 #. Key:	PendingExitApply
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1390)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1390)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1417)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1417)
 msgctxt "VelmaraUI,PendingExitApply"
 msgid "APLICAR Y SALIR"
 msgstr "APLICAR Y SALIR"
 
 #. Key:	PendingExitDiscard
-#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1391)
-#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1391)
+#. SourceLocation:	Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1418)
+#: Source/TesisUE/Private/UI/Widgets/Menus/VelmaraSettingsMenuWidget.cpp(1418)
 msgctxt "VelmaraUI,PendingExitDiscard"
 msgid "DESCARTAR"
 msgstr "DESCARTAR"

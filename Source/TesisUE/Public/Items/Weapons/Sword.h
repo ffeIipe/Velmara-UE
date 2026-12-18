@@ -63,6 +63,10 @@ protected:
     UPROPERTY(Transient)
     TObjectPtr<UNiagaraComponent> BladeTrail;
 
+    FVector HeldRelativeScale = FVector::OneVector;
+
+    bool bHasHeldRelativeScale = false;
+
     void TraceAndApplyHits(UPrimitiveComponent* OverlappedComponent, const USceneComponent* TraceStart, const USceneComponent* TraceEnd);
 
     UPROPERTY(VisibleAnywhere, Category = "Weapon Properties")

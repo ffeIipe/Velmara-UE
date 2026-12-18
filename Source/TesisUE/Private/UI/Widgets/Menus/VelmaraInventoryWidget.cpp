@@ -773,7 +773,7 @@ void UVelmaraInventoryWidget::RefreshCurrencyHeader()
 		FVelmaraUITheme::FormatGroupedNumber(Amount)));
 }
 
-UTexture2D* UVelmaraInventoryWidget::ResolveItemIcon(UObject* ItemObject) const
+UTexture2D* UVelmaraInventoryWidget::ResolveItemIcon(UObject* ItemObject)
 {
 	if (const AItem* Item = Cast<AItem>(ItemObject))
 	{
@@ -822,7 +822,7 @@ UTexture2D* UVelmaraInventoryWidget::ResolveItemIcon(UObject* ItemObject) const
 	return FVelmaraUITheme::LoadTexture(VelmaraUIPaths::IconItemVial);
 }
 
-FText UVelmaraInventoryWidget::ResolveItemName(UObject* ItemObject) const
+FText UVelmaraInventoryWidget::ResolveItemName(UObject* ItemObject)
 {
 	if (const AItem* Item = Cast<AItem>(ItemObject))
 	{

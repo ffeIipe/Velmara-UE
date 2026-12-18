@@ -50,10 +50,15 @@ void UInventoryComponent::InitializeValues(const FInventoryData& InventoryData)
 
 void UInventoryComponent::ToggleInventorySlot()
 {
-    EquippedSlotIndex++;
-    if (EquippedSlotIndex >= MaxSlots) EquippedSlotIndex = 0;
-
-    EquipItemFromSlot(EquippedSlotIndex);
+    for (int32 Step = 1; Step <= InventorySlots.Num(); ++Step)
+    {
+        const int32 NextSlot = (EquippedSlotIndex + Step + InventorySlots.Num()) % InventorySlots.Num();
+        if (InventorySlots[NextSlot])
+        {
+            EquipItemFromSlot(NextSlot);
+            return;
+        }
+    }
 }
 
 void UInventoryComponent::InitializeInventoryWidget()
@@ -328,7 +333,7 @@ void UInventoryComponent::PerformInteract(AActor* Target)
 
     if (const TScriptInterface<IPickable> Pickable = Target)
     {
-        if (!TryAddWeapon(Pickable))
+        if (!TryAddWeapon(Pickable) && !Target->IsA<AWeapon>())
         {
             Pickable->Execute_OnEnteredInventory(Pickable.GetObject(), GetOwner());
         }

@@ -47,6 +47,8 @@ public:
 
 	const UInputAction* GetAbilityInputAction(EVelmaraAbilityInputID InputId) const;
 
+	const UInputAction* GetWeaponSlotInputAction(int32 SlotIndex) const;
+
 	UFUNCTION(BlueprintCallable, Category = "GAS|Possession")
 	bool PerformPossession(APawn* NewPawn);
 
@@ -183,6 +185,10 @@ private:
 	void AbilityInputTagPressed(EVelmaraAbilityInputID InputId);
 	
 	void AbilityInputTagReleased(EVelmaraAbilityInputID InputId);
+
+	void EquipWeaponSlot(int32 SlotIndex);
+
+	void CycleWeapon();
 
 	void Input_Move(const FInputActionValue& Value);
 	

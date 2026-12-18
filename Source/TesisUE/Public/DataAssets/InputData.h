@@ -34,7 +34,10 @@ struct FInputs
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input | Actions")
 	UInputAction* ToggleWeaponAction = nullptr;
-	
+
+	UPROPERTY(EditDefaultsOnly, Category = "Input | Actions")
+	TArray<TObjectPtr<UInputAction>> WeaponSlotActions;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Input | Actions")
 	UInputAction* AttackAction = nullptr;
 

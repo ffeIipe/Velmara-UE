@@ -8,6 +8,7 @@
 #include "NiagaraSystem.h"
 #include "Components/BoxComponent.h"
 #include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "UObject/UObjectHash.h"
 
@@ -99,6 +100,8 @@ void ASword::Holster()
 {
 	Super::Holster();
 
+	SetWeaponCollisionEnabled(ECollisionEnabled::NoCollision);
+
 	IAbilitySystemInterface* ASI = Cast<IAbilitySystemInterface>(GetOwner());
 	if (!ASI) return;
 	
@@ -143,6 +146,16 @@ void ASword::AttachMeshToSocket(USceneComponent* InParent, const FName InSocketN
 	else
 	{
 		ItemMesh->AttachToComponent(InParent, TransformRules, InSocketName);
+	}
+
+	if (bHasHeldRelativeScale)
+	{
+		ItemMesh->SetRelativeScale3D(HeldRelativeScale);
+	}
+	else
+	{
+		HeldRelativeScale = ItemMesh->GetRelativeScale3D();
+		bHasHeldRelativeScale = true;
 	}
 }
 

@@ -10,12 +10,18 @@ enum class EVelmaraAbilityInputID : uint8;
 struct FGameplayAbilitySpec;
 class UAbilitySystemComponent;
 class UHorizontalBox;
+class UInputAction;
 class UVelmaraAbilitySlotWidget;
 
 UCLASS()
 class TESISUE_API UVelmaraAbilityBarWidget : public UUserWidget
 {
 	GENERATED_BODY()
+
+public:
+	static FText GetInputKeyLabel(const UUserWidget& Widget, EVelmaraAbilityInputID InputId);
+
+	static FText GetActionKeyLabel(const UUserWidget& Widget, const UInputAction* Action);
 
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
@@ -26,7 +32,6 @@ protected:
 private:
 	void RebuildSlots(const TArray<FGameplayAbilitySpec*>& ShownSpecs);
 	bool HasEnergyToPossess(const UAbilitySystemComponent& ASC) const;
-	FText GetInputKeyLabel(EVelmaraAbilityInputID InputId) const;
 	void HandleInputMethodChanged(ECommonInputType NewInputType);
 
 	UFUNCTION()

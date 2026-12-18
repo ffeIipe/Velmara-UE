@@ -1095,39 +1095,66 @@ void UVelmaraSettingsMenuWidget::BuildCreditsPage(UVerticalBox* PageBox)
 		PSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 12.0f));
 	}
 
-	USizeBox* SepSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-	SepSize->SetHeightOverride(18.0f);
-	UImage* SepImg = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-	SepImg->SetBrush(FVelmaraUITheme::MakeImageBrush(
-		FVelmaraUITheme::LoadTexture(VelmaraUIPaths::OrnSepDiamond),
-		FVector2D(420.0f, 18.0f),
-		FVelmaraUITheme::BloodBright()));
-	SepSize->SetContent(SepImg);
-	if (UVerticalBoxSlot* SSlot = CreditVBox->AddChildToVerticalBox(SepSize))
+	auto AddSeparator = [&]()
 	{
-		SSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 20.0f));
-	}
+		USizeBox* SepSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
+		SepSize->SetHeightOverride(18.0f);
+		UImage* SepImg = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
+		SepImg->SetBrush(FVelmaraUITheme::MakeImageBrush(
+			FVelmaraUITheme::LoadTexture(VelmaraUIPaths::OrnSepDiamond),
+			FVector2D(420.0f, 18.0f),
+			FVelmaraUITheme::BloodBright()));
+		SepSize->SetContent(SepImg);
+		if (UVerticalBoxSlot* SSlot = CreditVBox->AddChildToVerticalBox(SepSize))
+		{
+			SSlot->SetPadding(FMargin(0.0f, 8.0f, 0.0f, 12.0f));
+		}
+	};
+
+	AddSeparator();
 
 	auto AddCreditEntry = [&](const FText& Role, const FText& Detail)
 	{
 		UCommonTextBlock* RoleText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass());
 		RoleText->SetText(Role);
-		RoleText->SetFont(FVelmaraUITheme::GetDisplayFont(15, 190));
+		RoleText->SetFont(FVelmaraUITheme::GetDisplayFont(19, 190));
 		RoleText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::BloodBright()));
 		CreditVBox->AddChildToVerticalBox(RoleText)->SetPadding(FMargin(0.0f, 8.0f, 0.0f, 2.0f));
 
 		UCommonTextBlock* DetailText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass());
 		DetailText->SetText(Detail);
-		DetailText->SetFont(FVelmaraUITheme::GetBodyFont(18, 0));
+		DetailText->SetFont(FVelmaraUITheme::GetBodyFont(16, 0));
 		DetailText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::Bone()));
 		DetailText->SetAutoWrapText(true);
 		CreditVBox->AddChildToVerticalBox(DetailText)->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 10.0f));
 	};
 
+	auto AddCreditSection = [&](const FText& Title)
+	{
+		UCommonTextBlock* SectionText = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass());
+		SectionText->SetText(Title);
+		SectionText->SetFont(FVelmaraUITheme::GetDisplayFont(23, 220));
+		SectionText->SetColorAndOpacity(FSlateColor(FVelmaraUITheme::Bone()));
+		CreditVBox->AddChildToVerticalBox(SectionText)->SetPadding(FMargin(0.0f, 8.0f, 0.0f, 8.0f));
+	};
+
+	AddCreditSection(NSLOCTEXT("VelmaraUI", "CreditTeamSection", "INTEGRANTES"));
+	AddCreditEntry(INVTEXT("Felipe Nuñez Alderete"), INVTEXT("Gameplay Systems Developer (C++ & Blueprints) · Combat Designer & Programmer"));
+	AddSeparator();
+	AddCreditEntry(INVTEXT("Augusto Couture"), INVTEXT("Technical Artist · Environment Artist"));
+	AddSeparator();
+	AddCreditEntry(INVTEXT("Bruno Graziani"), INVTEXT("Concept Character Artist & 3D Character Artist"));
+
+	AddSeparator();
+	AddCreditSection(NSLOCTEXT("VelmaraUI", "CreditProductionSection", "PRODUCCIÓN"));
 	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditDevRole", "DESARROLLO Y ARQUITECTURA C++"), NSLOCTEXT("VelmaraUI", "CreditDevDetail", "Equipo Velmara — Tesis Unreal Engine 5"));
-	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditCombatRole", "SISTEMA DE COMBATE, IA Y GAS"), NSLOCTEXT("VelmaraUI", "CreditCombatDetail", "Gameplay Ability System · Motion Warping · Posesión Espectral"));
+	AddSeparator();
+	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditCombatRole", "SISTEMA DE COMBATE, IA Y GAS"), NSLOCTEXT("VelmaraUI", "CreditCombatDetail", "Gameplay Ability System · Motion Warping"));
+	AddSeparator();
 	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditAudioRole", "AUDIO Y DISEÑO SONORO"), NSLOCTEXT("VelmaraUI", "CreditAudioDetail", "MetaSounds · Audio Modulation (Buses y Mezclas Dinámicas)"));
+	AddSeparator();
 	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditUIRole", "INTERFAZ Y EXPERIENCIA DE USUARIO"), NSLOCTEXT("VelmaraUI", "CreditUIDetail", "Common UI · Common Input · Tipografías Forum & Cardo"));
+	AddSeparator();
 	AddCreditEntry(NSLOCTEXT("VelmaraUI", "CreditEngineRole", "MOTOR Y HERRAMIENTAS"), INVTEXT("Unreal Engine 5.5 · C++20 · Niagara · Lumen"));
 
 	CategoryFirstFocusTargets[6] = CategoryButtons.IsValidIndex(6) ? CategoryButtons[6].Get() : nullptr;

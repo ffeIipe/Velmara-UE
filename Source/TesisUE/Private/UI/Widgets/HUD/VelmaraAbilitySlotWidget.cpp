@@ -63,6 +63,7 @@ void UVelmaraAbilitySlotWidget::Setup(UTexture2D* Icon)
 
 	IconImage = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
 	IconImage->SetBrush(FVelmaraUITheme::MakeImageBrush(Icon, FVector2D(IconSize, IconSize), FVelmaraUITheme::Bone()));
+	IconImage->SetVisibility(Icon ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	UOverlaySlot* IconSlot = Diamond->AddChildToOverlay(IconImage);
 	IconSlot->SetHorizontalAlignment(HAlign_Center);
 	IconSlot->SetVerticalAlignment(VAlign_Center);

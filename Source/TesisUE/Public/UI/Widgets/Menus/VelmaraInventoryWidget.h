@@ -83,6 +83,9 @@ public:
 	virtual void BindInventoryComponent(UInventoryComponent* InInventoryComponent) override;
 	virtual void RefreshInventoryUI_Implementation(const TArray<TScriptInterface<IPickable>>& Items) override;
 
+	static UTexture2D* ResolveItemIcon(UObject* ItemObject);
+	static FText ResolveItemName(UObject* ItemObject);
+
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeOnActivated() override;
@@ -98,8 +101,6 @@ private:
 	void RefreshEquippedColumn();
 	void RefreshDetailsPanel();
 	void RefreshCurrencyHeader();
-	UTexture2D* ResolveItemIcon(UObject* ItemObject) const;
-	FText ResolveItemName(UObject* ItemObject) const;
 	FText ResolveItemDescription(UObject* ItemObject) const;
 	FText ResolveItemCategory(UObject* ItemObject, bool bIsEquipped) const;
 	void PopulateWeaponStats(UObject* ItemObject);

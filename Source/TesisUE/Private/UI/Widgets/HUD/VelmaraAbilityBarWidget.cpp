@@ -8,6 +8,7 @@
 #include "Components/SizeBox.h"
 #include "Engine/LocalPlayer.h"
 #include "EnhancedInputSubsystems.h"
+#include "GameFramework/Pawn.h"
 #include "GAS/VelmaraAbilityInputID.h"
 #include "GAS/VelmaraAttributeSet.h"
 #include "GAS/VelmaraGameplayAbility.h"
@@ -139,11 +140,15 @@ bool UVelmaraAbilityBarWidget::HasEnergyToPossess(const UAbilitySystemComponent&
 		|| ASC.GetNumericAttribute(EnergyAttribute) >= CustomPC->MinEnergyToStartPossession;
 }
 
-FText UVelmaraAbilityBarWidget::GetInputKeyLabel(const EVelmaraAbilityInputID InputId) const
+FText UVelmaraAbilityBarWidget::GetInputKeyLabel(const UUserWidget& Widget, const EVelmaraAbilityInputID InputId)
 {
-	const ACustomPlayerController* CustomPC = Cast<ACustomPlayerController>(GetOwningPlayer());
-	const UInputAction* Action = CustomPC ? CustomPC->GetAbilityInputAction(InputId) : nullptr;
-	const ULocalPlayer* LP = GetOwningLocalPlayer();
+	const ACustomPlayerController* CustomPC = Cast<ACustomPlayerController>(Widget.GetOwningPlayer());
+	return GetActionKeyLabel(Widget, CustomPC ? CustomPC->GetAbilityInputAction(InputId) : nullptr);
+}
+
+FText UVelmaraAbilityBarWidget::GetActionKeyLabel(const UUserWidget& Widget, const UInputAction* Action)
+{
+	const ULocalPlayer* LP = Widget.GetOwningLocalPlayer();
 	const UEnhancedInputLocalPlayerSubsystem* EnhancedInput = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(LP);
 	if (!Action || !EnhancedInput) return FText::GetEmpty();
 
@@ -160,7 +165,7 @@ void UVelmaraAbilityBarWidget::RefreshKeyLabels()
 {
 	for (int32 Index = 0; Index < AbilitySlots.Num(); ++Index)
 	{
-		AbilitySlots[Index]->SetKeyLabel(GetInputKeyLabel(SlotInputs[Index]));
+		AbilitySlots[Index]->SetKeyLabel(GetInputKeyLabel(*this, SlotInputs[Index]));
 	}
 }
 

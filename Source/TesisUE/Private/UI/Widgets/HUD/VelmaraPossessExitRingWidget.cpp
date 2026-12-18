@@ -31,7 +31,7 @@ void UVelmaraPossessExitRingWidget::NativeTick(const FGeometry& MyGeometry, floa
 
 	const ACustomPlayerController* Controller = TrackedController.Get();
 	Progress = Controller ? Controller->GetPossessExitProgress() : 0.0f;
-	SetVisibility(Progress > 0.0f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 
 int32 UVelmaraPossessExitRingWidget::NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,

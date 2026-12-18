@@ -1,4 +1,5 @@
 #include "Player/CustomPlayerController.h"
+#include "Features/InventorySystem/Core/InventoryComponent.h"
 #include "UI/Widgets/HUD/VelmaraPossessExitRingWidget.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
@@ -326,7 +327,7 @@ void ACustomPlayerController::EnsurePossessExitRingWidget()
     if (!PossessExitRingWidget) return;
 
     PossessExitRingWidget->SetTrackedController(this);
-    PossessExitRingWidget->SetVisibility(ESlateVisibility::Collapsed);
+    PossessExitRingWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
     PossessExitRingWidget->AddToViewport(100);
 }
 
@@ -1065,8 +1066,15 @@ void ACustomPlayerController::SetupInputComponent()
 
         if (InputData->Inputs.ToggleWeaponAction)
         {
-            EnhancedInputComponent->BindAction(InputData->Inputs.ToggleWeaponAction, ETriggerEvent::Started, this, &ACustomPlayerController::AbilityInputTagPressed, EVelmaraAbilityInputID::Interact);
-            EnhancedInputComponent->BindAction(InputData->Inputs.ToggleWeaponAction, ETriggerEvent::Completed, this, &ACustomPlayerController::AbilityInputTagReleased, EVelmaraAbilityInputID::Interact);
+            EnhancedInputComponent->BindAction(InputData->Inputs.ToggleWeaponAction, ETriggerEvent::Started, this, &ACustomPlayerController::CycleWeapon);
+        }
+
+        for (int32 SlotIndex = 0; SlotIndex < InputData->Inputs.WeaponSlotActions.Num(); ++SlotIndex)
+        {
+            if (const UInputAction* SlotAction = InputData->Inputs.WeaponSlotActions[SlotIndex])
+            {
+                EnhancedInputComponent->BindAction(SlotAction, ETriggerEvent::Started, this, &ACustomPlayerController::EquipWeaponSlot, SlotIndex);
+            }
         }
         
         if (InputData->Inputs.AttackAction)
@@ -1152,6 +1160,31 @@ const UInputAction* ACustomPlayerController::GetAbilityInputAction(const EVelmar
     case EVelmaraAbilityInputID::Skill4: return InputData->Inputs.InputAction_Skill4;
     case EVelmaraAbilityInputID::Possess: return InputData->Inputs.PossessAction;
     default: return nullptr;
+    }
+}
+
+const UInputAction* ACustomPlayerController::GetWeaponSlotInputAction(const int32 SlotIndex) const
+{
+    return InputData && InputData->Inputs.WeaponSlotActions.IsValidIndex(SlotIndex) ? InputData->Inputs.WeaponSlotActions[SlotIndex].Get() : nullptr;
+}
+
+void ACustomPlayerController::EquipWeaponSlot(const int32 SlotIndex)
+{
+    if (bCinematicMode) return;
+
+    if (UInventoryComponent* Inventory = GetPawn() ? GetPawn()->FindComponentByClass<UInventoryComponent>() : nullptr)
+    {
+        Inventory->EquipItemFromSlot(SlotIndex);
+    }
+}
+
+void ACustomPlayerController::CycleWeapon()
+{
+    if (bCinematicMode) return;
+
+    if (UInventoryComponent* Inventory = GetPawn() ? GetPawn()->FindComponentByClass<UInventoryComponent>() : nullptr)
+    {
+        Inventory->ToggleInventorySlot();
     }
 }
 
