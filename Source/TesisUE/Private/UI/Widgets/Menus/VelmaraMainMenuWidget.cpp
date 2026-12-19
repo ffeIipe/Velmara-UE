@@ -136,17 +136,17 @@ void UVelmaraMainMenuWidget::BuildScreenTree()
 	if (UVerticalBoxSlot* LogoSlot = LeftColumn->AddChildToVerticalBox(LogoSize))
 	{
 		LogoSlot->SetHorizontalAlignment(HAlign_Left);
-		LogoSlot->SetPadding(FMargin(10.0f, 0.0f, 0.0f, 10.0f));
+		LogoSlot->SetPadding(FMargin(10.0f, 0.0f, 0.0f, 14.0f));
 	}
 
 	USizeBox* SepSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("MainMenuSepSize"));
 	SepSize->SetWidthOverride(420.0f);
-	SepSize->SetHeightOverride(28.0f);
+	SepSize->SetHeightOverride(20.0f);
 	UImage* SepImg = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("MainMenuSepImg"));
 	SepImg->SetBrush(FVelmaraUITheme::MakeImageBrush(
-		FVelmaraUITheme::LoadTexture(VelmaraUIPaths::OrnSepStar),
-		FVector2D(420.0f, 28.0f),
-		FVelmaraUITheme::Bone(0.85f)));
+		FVelmaraUITheme::LoadTexture(VelmaraUIPaths::OrnSepDiamond),
+		FVector2D(420.0f, 20.0f),
+		FVelmaraUITheme::BloodBright()));
 	SepSize->SetContent(SepImg);
 	if (UVerticalBoxSlot* SepSlot = LeftColumn->AddChildToVerticalBox(SepSize))
 	{
