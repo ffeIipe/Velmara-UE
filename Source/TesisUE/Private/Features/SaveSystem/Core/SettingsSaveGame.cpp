@@ -13,6 +13,8 @@ USettingsSaveGame::USettingsSaveGame()
 	ShadingQuality = 2;
 	FrameRateLimit = 60.0f;
 	GammaValue = 2.2f;
+	ResolutionScale = 1.0f;
+	AntiAliasingMethodIndex = 1;
 	WindowMode = EWindowMode::WindowedFullscreen;
 	bLumenEnabled = true;
 	OverallQualityPreset = 2;

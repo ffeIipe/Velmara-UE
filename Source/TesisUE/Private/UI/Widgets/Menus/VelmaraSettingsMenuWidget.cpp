@@ -698,6 +698,52 @@ void UVelmaraSettingsMenuWidget::BuildDisplayPage(UVerticalBox* PageBox)
 			}
 		});
 
+	ResolutionScaleRow = AddSliderRow(
+		PageBox,
+		NSLOCTEXT("VelmaraUI", "OptResScale", "RESOLUCIÓN 3D"),
+		0.0f,
+		1.0f,
+		0.05f,
+		1.0f,
+		static_cast<int32>(EVelmaraSliderDisplayFormat::Percent),
+		MakeMeta(
+			NSLOCTEXT("VelmaraUI", "MetaResScaleTitle", "RESOLUCIÓN 3D"),
+			NSLOCTEXT("VelmaraUI", "MetaResScaleDesc", "Escala la resolución a la que se renderiza el mundo 3D. La interfaz no se ve afectada. Por debajo del 50% se aplica el mínimo del motor."),
+			NSLOCTEXT("VelmaraUI", "MetaResScaleQuote", "\"Menos detalle, más velocidad para la cacería.\""),
+			false),
+		[this](float NewVal)
+		{
+			if (bSyncingRows) return;
+			if (UVelmaraGameInstance* GI = Cast<UVelmaraGameInstance>(GetGameInstance()))
+			{
+				GI->SetResolutionScale(NewVal);
+			}
+		});
+
+	AntiAliasingMethodRow = AddCarouselRow(
+		PageBox,
+		NSLOCTEXT("VelmaraUI", "OptAAMethod", "MÉTODO DE ANTIALIASING"),
+		{
+			NSLOCTEXT("VelmaraUI", "AAMethodNone", "NINGUNO"),
+			NSLOCTEXT("VelmaraUI", "AAMethodFXAA", "FXAA"),
+			NSLOCTEXT("VelmaraUI", "AAMethodTAA", "TAA"),
+			NSLOCTEXT("VelmaraUI", "AAMethodTSR", "TSR")
+		},
+		1,
+		false,
+		MakeMeta(
+			NSLOCTEXT("VelmaraUI", "MetaAAMethodTitle", "MÉTODO DE ANTIALIASING"),
+			NSLOCTEXT("VelmaraUI", "MetaAAMethodDesc", "Algoritmo que suaviza los bordes. FXAA es ligero, TAA y TSR son más nítidos y estables pero más costosos. Se aplica al instante."),
+			NSLOCTEXT("VelmaraUI", "MetaAAMethodQuote", "\"Hasta el filo más cruel merece un borde limpio.\"")),
+		[this](int32 NewIdx)
+		{
+			if (bSyncingRows) return;
+			if (UVelmaraGameInstance* GI = Cast<UVelmaraGameInstance>(GetGameInstance()))
+			{
+				GI->SetAntiAliasingMethod(NewIdx);
+			}
+		});
+
 	CategoryFirstFocusTargets[0] = WindowModeRow;
 }
 
@@ -1223,6 +1269,8 @@ void UVelmaraSettingsMenuWidget::RefreshAllFromGameInstance()
 
 	if (ShowFpsRow) ShowFpsRow->SetSelectedIndex(GI->IsShowFPSEnabled() ? 1 : 0, false);
 	if (GammaRow) GammaRow->SetSliderValue(GI->GetGamma(), false);
+	if (ResolutionScaleRow) ResolutionScaleRow->SetSliderValue(GI->GetResolutionScale(), false);
+	if (AntiAliasingMethodRow) AntiAliasingMethodRow->SetSelectedIndex(GI->GetAntiAliasingMethodIndex(), false);
 	if (MasterVolumeRow) MasterVolumeRow->SetSliderValue(GI->GetMasterVolume(), false);
 	if (MusicVolumeRow) MusicVolumeRow->SetSliderValue(GI->GetMusicVolume(), false);
 	if (SFXVolumeRow) SFXVolumeRow->SetSliderValue(GI->GetSFXVolume(), false);

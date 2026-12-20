@@ -143,6 +143,12 @@ public:
 	
 	UPROPERTY(BlueprintReadWrite)
 	FVector2D InputMovingVector = FVector2D::ZeroVector;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Debug", meta = (ClampMin = "0.0"))
+	float DebugDamageAmount = 50.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Debug", meta = (ClampMin = "0.0"))
+	float DebugDamageMaxDistance = 5000.f;
 	
 protected:
 	virtual void BeginPlay() override;
@@ -189,6 +195,10 @@ private:
 	void EquipWeaponSlot(int32 SlotIndex);
 
 	void CycleWeapon();
+
+#if !UE_BUILD_SHIPPING
+	void DebugDamageAimedTarget();
+#endif
 
 	void Input_Move(const FInputActionValue& Value);
 	

@@ -166,7 +166,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Settings")
 	void SetGamma(float NewGamma);
 
+	UFUNCTION(BlueprintCallable, Category = "Settings")
+	void SetResolutionScale(float NewScale);
+
+	UFUNCTION(BlueprintCallable, Category = "Settings")
+	void SetAntiAliasingMethod(int32 NewMethodIndex);
+
 	void ApplyGamma() const;
+	void ApplyResolutionScale() const;
+	void ApplyAntiAliasingMethod() const;
 	void ApplyLumenSettings() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Settings|Audio")
@@ -264,6 +272,12 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Settings")
 	float GetGamma() const;
+
+	UFUNCTION(BlueprintPure, Category = "Settings")
+	float GetResolutionScale() const;
+
+	UFUNCTION(BlueprintPure, Category = "Settings")
+	int32 GetAntiAliasingMethodIndex() const;
 
 	UFUNCTION(BlueprintPure, Category = "Settings|Audio")
 	float GetMasterVolume() const;

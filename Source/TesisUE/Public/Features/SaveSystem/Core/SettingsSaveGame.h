@@ -46,6 +46,12 @@ public:
 	float GammaValue = 2.2f;
 
 	UPROPERTY(VisibleAnywhere, Category = "Settings|Graphics")
+	float ResolutionScale = 1.0f;
+
+	UPROPERTY(VisibleAnywhere, Category = "Settings|Graphics")
+	int32 AntiAliasingMethodIndex = 1;
+
+	UPROPERTY(VisibleAnywhere, Category = "Settings|Graphics")
 	TEnumAsByte<EWindowMode::Type> WindowMode = EWindowMode::WindowedFullscreen;
 
 	UPROPERTY(VisibleAnywhere, Category = "Settings|Graphics")

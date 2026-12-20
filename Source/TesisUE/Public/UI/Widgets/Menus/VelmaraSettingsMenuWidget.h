@@ -137,6 +137,12 @@ private:
 	TObjectPtr<UVelmaraSettingSliderRow> GammaRow;
 
 	UPROPERTY(Transient)
+	TObjectPtr<UVelmaraSettingSliderRow> ResolutionScaleRow;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UVelmaraSettingCarouselRow> AntiAliasingMethodRow;
+
+	UPROPERTY(Transient)
 	TObjectPtr<UVelmaraSettingSliderRow> MasterVolumeRow;
 
 	UPROPERTY(Transient)

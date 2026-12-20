@@ -5,6 +5,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemInterface.h"
+#include "GameplayEffect.h"
 #include "NavigationSystem.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
@@ -1029,6 +1030,10 @@ void ACustomPlayerController::SetupInputComponent()
     {
         FInputActionBinding& PauseBinding = InputComponent->BindAction("PauseGame", IE_Pressed, this, &ACustomPlayerController::TogglePauseMenu);
         PauseBinding.bExecuteWhenPaused = true;
+
+#if !UE_BUILD_SHIPPING
+        InputComponent->BindKey(EKeys::K, IE_Pressed, this, &ACustomPlayerController::DebugDamageAimedTarget);
+#endif
     }
 
     if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(InputComponent))
@@ -1187,6 +1192,43 @@ void ACustomPlayerController::CycleWeapon()
         Inventory->ToggleInventorySlot();
     }
 }
+
+#if !UE_BUILD_SHIPPING
+void ACustomPlayerController::DebugDamageAimedTarget()
+{
+    APawn* ControlledPawn = GetPawn();
+    if (!ControlledPawn || bCinematicMode) return;
+
+    FVector ViewLocation;
+    FRotator ViewRotation;
+    GetPlayerViewPoint(ViewLocation, ViewRotation);
+
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(DebugDamage), false, ControlledPawn);
+    FHitResult Hit;
+    const FVector TraceEnd = ViewLocation + ViewRotation.Vector() * DebugDamageMaxDistance;
+    if (!GetWorld()->SweepSingleByChannel(Hit, ViewLocation, TraceEnd, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(15.f), QueryParams)) return;
+
+    AEntity* Target = Cast<AEntity>(Hit.GetActor());
+    UAbilitySystemComponent* TargetASC = Target ? Target->GetAbilitySystemComponent() : nullptr;
+    if (!TargetASC) return;
+
+    const AEntity* Attacker = Cast<AEntity>(ControlledPawn);
+    UAbilitySystemComponent* SourceASC = Attacker && Attacker->IsHostile(Target) ? Attacker->GetAbilitySystemComponent() : TargetASC;
+
+    UGameplayEffect* DamageEffect = NewObject<UGameplayEffect>(GetTransientPackage(), TEXT("DebugDamageEffect"));
+    DamageEffect->DurationPolicy = EGameplayEffectDurationType::Instant;
+
+    FGameplayModifierInfo& Modifier = DamageEffect->Modifiers.AddDefaulted_GetRef();
+    Modifier.Attribute = UVelmaraAttributeSet::GetDamageIncomingAttribute();
+    Modifier.ModifierOp = EGameplayModOp::Additive;
+    Modifier.ModifierMagnitude = FScalableFloat(DebugDamageAmount);
+
+    SourceASC->ApplyGameplayEffectToTarget(DamageEffect, TargetASC, 1.f, SourceASC->MakeEffectContext());
+
+    UE_LOG(LogTemp, Log, TEXT("DebugDamage: %s took %.1f, health now %.1f"), *Target->GetName(), DebugDamageAmount,
+        TargetASC->GetNumericAttribute(UVelmaraAttributeSet::GetHealthAttribute()));
+}
+#endif
 
 void ACustomPlayerController::AbilityInputTagPressed(EVelmaraAbilityInputID InputId)
 {

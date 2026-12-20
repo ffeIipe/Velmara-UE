@@ -94,6 +94,8 @@ void UVelmaraGameInstance::HandlePostLoadMapWithWorld(UWorld* LoadedWorld)
 	HideLoadingScreen();
 	ApplyAudioSettings();
 	ApplyGamma();
+	ApplyResolutionScale();
+	ApplyAntiAliasingMethod();
 	ApplyLumenSettings();
 	ApplyControlAndGameplaySettings();
 }
@@ -131,6 +133,8 @@ void UVelmaraGameInstance::SetDefaultGameSettings()
 		CurrentSettings->bShowFPS = false;
 		CurrentSettings->FrameRateLimit = 60.0f;
 		CurrentSettings->GammaValue = 2.2f;
+		CurrentSettings->ResolutionScale = 1.0f;
+		CurrentSettings->AntiAliasingMethodIndex = 1;
 
 		CurrentSettings->MasterVolume = 1.0f;
 		CurrentSettings->MusicVolume = 0.8f;
@@ -218,6 +222,8 @@ void UVelmaraGameInstance::ApplyGraphicsSettings()
 		ApplyGamma();
 		ApplyLumenSettings();
 		UserSettings->ApplySettings(false);
+		ApplyResolutionScale();
+		ApplyAntiAliasingMethod();
 
 		if (CurrentSettings->ShadowQuality == 0)
 		{
@@ -601,6 +607,47 @@ void UVelmaraGameInstance::ApplyGamma() const
 	}
 }
 
+void UVelmaraGameInstance::SetResolutionScale(float NewScale)
+{
+	if (CurrentSettings)
+	{
+		CurrentSettings->ResolutionScale = FMath::Clamp(NewScale, 0.0f, 1.0f);
+		ApplyResolutionScale();
+		SaveGameSettings();
+		OnSettingsChanged.Broadcast();
+	}
+}
+
+void UVelmaraGameInstance::ApplyResolutionScale() const
+{
+	if (GEngine && CurrentSettings)
+	{
+		const float ScreenPercentage = FMath::Max(50.0f, CurrentSettings->ResolutionScale * 100.0f);
+		GEngine->Exec(GetWorld(), *FString::Printf(TEXT("r.ScreenPercentage %f"), ScreenPercentage));
+	}
+}
+
+void UVelmaraGameInstance::SetAntiAliasingMethod(int32 NewMethodIndex)
+{
+	if (CurrentSettings)
+	{
+		CurrentSettings->AntiAliasingMethodIndex = FMath::Clamp(NewMethodIndex, 0, 3);
+		ApplyAntiAliasingMethod();
+		SaveGameSettings();
+		OnSettingsChanged.Broadcast();
+	}
+}
+
+void UVelmaraGameInstance::ApplyAntiAliasingMethod() const
+{
+	if (GEngine && CurrentSettings)
+	{
+		static const int32 EngineMethodByIndex[] = { 0, 1, 2, 4 };
+		const int32 EngineMethod = EngineMethodByIndex[FMath::Clamp(CurrentSettings->AntiAliasingMethodIndex, 0, 3)];
+		GEngine->Exec(GetWorld(), *FString::Printf(TEXT("r.AntiAliasingMethod %d"), EngineMethod));
+	}
+}
+
 void UVelmaraGameInstance::SetMasterVolume(float NewVolume)
 {
 	if (CurrentSettings)
@@ -803,6 +850,16 @@ bool UVelmaraGameInstance::IsLumenEnabled() const
 int32 UVelmaraGameInstance::GetFrameRateLimit() const
 {
 	return CurrentSettings ? FMath::RoundToInt(CurrentSettings->FrameRateLimit) : 60;
+}
+
+int32 UVelmaraGameInstance::GetAntiAliasingMethodIndex() const
+{
+	return CurrentSettings ? CurrentSettings->AntiAliasingMethodIndex : 1;
+}
+
+float UVelmaraGameInstance::GetResolutionScale() const
+{
+	return CurrentSettings ? CurrentSettings->ResolutionScale : 1.0f;
 }
 
 float UVelmaraGameInstance::GetGamma() const
