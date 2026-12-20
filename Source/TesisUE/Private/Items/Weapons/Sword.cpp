@@ -173,24 +173,43 @@ void ASword::TraceAndApplyHits(UPrimitiveComponent* OverlappedComponent, const U
 	IgnoreActors.Add(GetOwner());
 
 	TArray<FHitResult> HitResults;
+	TArray<AActor*> TraceIgnoreActors = IgnoreActors;
+	const AEntity* OwnerEntity = Cast<AEntity>(GetOwner());
 
-	UKismetSystemLibrary::BoxTraceMulti(
-		this,
-		Start,
-		End,
-		TraceHalfExtent,
-		TraceStart->GetComponentRotation(),
-		UEngineTypes::ConvertToTraceType(ECC_GameTraceChannel3),
-		false,
-		IgnoreActors,
-		EDrawDebugTrace::None,
-		HitResults,
-		true
-	);
+	for (int32 Attempt = 0; Attempt < MaxFriendlyRetraces; ++Attempt)
+	{
+		UKismetSystemLibrary::BoxTraceMulti(
+			this,
+			Start,
+			End,
+			TraceHalfExtent,
+			TraceStart->GetComponentRotation(),
+			UEngineTypes::ConvertToTraceType(ECC_GameTraceChannel3),
+			false,
+			TraceIgnoreActors,
+			EDrawDebugTrace::None,
+			HitResults,
+			true
+		);
+
+		bool bFoundFriendly = false;
+		for (const FHitResult& Hit : HitResults)
+		{
+			const AEntity* HitEntity = Cast<AEntity>(Hit.GetActor());
+			if (OwnerEntity && HitEntity && HitEntity != OwnerEntity && HitEntity->TeamId != FGenericTeamId::NoTeam && HitEntity->TeamId == OwnerEntity->TeamId)
+			{
+				TraceIgnoreActors.AddUnique(Hit.GetActor());
+				bFoundFriendly = true;
+			}
+		}
+
+		if (!bFoundFriendly) break;
+	}
 
 	for (const FHitResult& Hit : HitResults)
 	{
 		if (IgnoreActors.Contains(Hit.GetActor())) continue;
+		if (TraceIgnoreActors.Contains(Hit.GetActor())) continue;
 
 		IgnoreActors.Add(Hit.GetActor());
 		

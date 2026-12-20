@@ -58,6 +58,8 @@ protected:
 
     void ApplyJuggle(AActor* Target);
 
+    static constexpr int32 MaxFriendlyRetraces = 4;
+
     void UpdateBladeTrail(TObjectPtr<UNiagaraComponent>& Trail, USceneComponent* TraceStart, const USceneComponent* TraceEnd, bool bActive);
 
     UPROPERTY(Transient)
