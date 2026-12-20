@@ -136,6 +136,15 @@
 		{
 			"Name": "SkeletalMeshModelingTools",
 			"Enabled": false
+		},
+		{
+			"Name": "EngineWire",
+			"Enabled": true,
+			"SupportedTargetPlatforms": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
 		}
 	]
 }
