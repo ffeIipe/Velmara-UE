@@ -188,7 +188,9 @@ void UVelmaraMainMenuWidget::BuildScreenTree()
 	ContinueButton = CreateMenuBtn(NSLOCTEXT("VelmaraUI", "MainContinue", "CONTINUAR"), &UVelmaraMainMenuWidget::HandleContinueClicked);
 	NewGameButton = CreateMenuBtn(NSLOCTEXT("VelmaraUI", "MainNewGame", "NUEVA PARTIDA"), &UVelmaraMainMenuWidget::HandleNewGameClicked);
 	LoadGameButton = CreateMenuBtn(NSLOCTEXT("VelmaraUI", "MainLoadGame", "CARGAR PARTIDA"), &UVelmaraMainMenuWidget::HandleLoadGameClicked);
+#if !UE_BUILD_SHIPPING
 	PracticeZoneButton = CreateMenuBtn(NSLOCTEXT("VelmaraUI", "MainPractice", "ZONA DE PRÁCTICA"), &UVelmaraMainMenuWidget::HandlePracticeZoneClicked);
+#endif
 	SettingsButton = CreateMenuBtn(NSLOCTEXT("VelmaraUI", "MainSettings", "AJUSTES"), &UVelmaraMainMenuWidget::HandleSettingsClicked);
 	QuitButton = CreateMenuBtn(NSLOCTEXT("VelmaraUI", "MainQuit", "SALIR"), &UVelmaraMainMenuWidget::HandleQuitClicked);
 
