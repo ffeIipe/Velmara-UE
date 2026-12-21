@@ -56,6 +56,9 @@ protected:
 	TObjectPtr<USoundBase> ChargeSound;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Shaman|Projectile")
+	TObjectPtr<USoundBase> FireSound;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Shaman|Projectile")
 	TSubclassOf<ABossProjectile> ProjectileClass;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Shaman|Projectile")

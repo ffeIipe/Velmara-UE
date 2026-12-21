@@ -218,6 +218,10 @@ void UShamanStaffMagicAbility::FireProjectile()
 				Projectile->SetCollisionRadius(ShamanStaffMagic::PlayerProjectileCollisionRadius);
 			}
 			Projectile->Launch(Avatar, Direction, Speed, ProjectileLifetime, EffectiveDamageParams);
+			if (FireSound)
+			{
+				UGameplayStatics::PlaySoundAtLocation(Avatar, FireSound, SpawnLocation);
+			}
 			if (HomingTarget)
 			{
 				Projectile->SetHomingTarget(HomingTarget, PlayerHomingAcceleration);

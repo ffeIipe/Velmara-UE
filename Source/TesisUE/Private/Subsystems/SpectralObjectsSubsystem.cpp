@@ -70,7 +70,7 @@ void USpectralObjectsSubsystem::EnsureVisualAssetsLoaded()
 	}
 	if (!VanishSound)
 	{
-		VanishSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/MetaSounds/MSS_Whoosh2.MSS_Whoosh2"));
+		VanishSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/NewSounds/SFX_ObjectDisappear.SFX_ObjectDisappear"));
 	}
 	if (!VanishAttenuation)
 	{
@@ -266,7 +266,7 @@ void USpectralObjectsSubsystem::UpdateRevealedObjects()
 				const bool bInRange = !Player || FVector::DistSquared(Player->GetActorLocation(), Center) <= FMath::Square(Spectral::VanishSoundMaxDist);
 				if (bInRange)
 				{
-					UGameplayStatics::PlaySoundAtLocation(World, VanishSound, Center, 0.42f, FMath::FRandRange(1.12f, 1.32f), 0.f, VanishAttenuation);
+					UGameplayStatics::PlaySoundAtLocation(World, VanishSound, Center, 0.8f, FMath::FRandRange(0.95f, 1.05f), 0.f, VanishAttenuation);
 					LastVanishSoundTime = Now;
 				}
 			}
